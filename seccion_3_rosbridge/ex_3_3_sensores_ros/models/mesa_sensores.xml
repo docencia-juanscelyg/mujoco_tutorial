@@ -1,0 +1,48 @@
+<!--
+  Escena del ejemplo 2.5 ampliada con más sensores (ejemplo 3.3).
+
+    cámara    "cenital"   (la del 2.5)          → sensor_msgs/Image + CameraInfo
+    plataforma giratoria con una IMU en el borde → sensor_msgs/Imu
+    lidar     site "lidar" en el borde de la mesa → sensor_msgs/LaserScan (mj_ray)
+-->
+<mujoco model="mesa_sensores">
+  <option timestep="0.002" integrator="implicitfast"/>
+  <visual>
+    <global offwidth="1280" offheight="960"/>
+  </visual>
+  <asset>
+    <texture name="madera" type="2d" builtin="flat" rgb1="0.55 0.42 0.3" width="64" height="64"/>
+    <material name="mesa" texture="madera"/>
+  </asset>
+  <worldbody>
+    <light pos="0 0 2.5" dir="0 0 -1" diffuse="0.9 0.9 0.9"/>
+    <geom name="suelo" type="plane" size="2 2 0.05" rgba="0.3 0.3 0.32 1"/>
+    <geom name="mesa" type="box" size="0.5 0.35 0.02" pos="0 0 0.73" material="mesa"/>
+    <body name="cubo_rojo" pos="0 0 0.775">
+      <freejoint/>
+      <geom name="cubo_rojo" type="box" size="0.025 0.025 0.025" mass="0.1" rgba="0.9 0.05 0.05 1"/>
+    </body>
+    <geom name="distractor_verde" type="box" size="0.03 0.03 0.03" pos="-0.3 0.15 0.78"
+          rgba="0.1 0.7 0.2 1"/>
+    <geom name="distractor_azul" type="cylinder" size="0.03 0.04" pos="0.3 -0.2 0.79"
+          rgba="0.1 0.3 0.9 1"/>
+    <!-- Plataforma giratoria: un servo de velocidad la hace girar a ω constante. -->
+    <body name="plataforma" pos="-0.3 -0.2 0.755">
+      <joint name="giro" type="hinge" axis="0 0 1" damping="0.01"/>
+      <geom type="cylinder" size="0.08 0.005" mass="0.2" rgba="0.6 0.6 0.65 1"/>
+      <!-- IMU a 6 cm del eje: mide ω en Z y una aceleración centrípeta ω²·r. -->
+      <site name="imu" pos="0.06 0 0.01" size="0.01" rgba="1 0.6 0 1"/>
+    </body>
+    <!-- Lidar 2D: origen de los rayos, a 5 cm sobre la mesa, mirando hacia +X. -->
+    <site name="lidar" pos="-0.6 0 0.80" size="0.015" rgba="0.1 0.1 0.1 1"/>
+    <camera name="cenital" pos="0 0 1.95" xyaxes="1 0 0 0 1 0" fovy="50"/>
+  </worldbody>
+  <actuator>
+    <velocity name="giro" joint="giro" kv="1"/>
+  </actuator>
+  <sensor>
+    <gyro name="imu_gyro" site="imu"/>
+    <accelerometer name="imu_accel" site="imu"/>
+    <framequat name="imu_quat" objtype="site" objname="imu"/>
+  </sensor>
+</mujoco>

@@ -1,0 +1,32 @@
+<!--
+  Brazo del ejemplo 4.1 (misma geometría e inercias que mjcf/brazo_generado.xml
+  de ex_4_1_urdf_a_mjcf) con actuadores MOTOR en lugar de position.
+
+  Con mujoco_ros2_control, un actuador motor admite:
+    - la interfaz effort de forma nativa (ctrl = par);
+    - la interfaz position mediante un PID del plugin (config/pid.yaml).
+  El tipo de actuador no se puede cambiar en ejecución; la interfaz activa, sí.
+-->
+<mujoco model="brazo_motores">
+  <compiler angle="radian"/>
+  <option timestep="0.001" integrator="implicitfast"/>
+  <worldbody>
+    <body name="brazo">
+      <inertial pos="0.25 0 0" quat="0.5 0.5 0.5 0.5" mass="2.5" diaginertia="0.0530833 0.0530833 0.002"/>
+      <joint name="hombro" range="-3 3" actuatorfrcrange="-200 200" damping="0.1" axis="0 -1 0"/>
+      <geom size="0.04 0.25" pos="0.25 0 0" quat="0.707107 0 0.707107 0" type="cylinder"
+            contype="0" conaffinity="0" rgba="0.2 0.45 0.85 1"/>
+      <body name="antebrazo" pos="0.5 0 0">
+        <inertial pos="0.2 0 0" quat="0.5 0.5 0.5 0.5" mass="1.1" diaginertia="0.0149142 0.0149142 0.000495"/>
+        <joint name="codo" range="-3 3" actuatorfrcrange="-200 200" damping="0.1" axis="0 -1 0"/>
+        <geom size="0.03 0.2" pos="0.2 0 0" quat="0.707107 0 0.707107 0" type="cylinder"
+              contype="0" conaffinity="0" rgba="0.9 0.5 0.15 1"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <!-- Mismo nombre que la joint: así lo asocia el plugin y lo buscan las ganancias del PID. -->
+    <motor name="hombro" joint="hombro" ctrlrange="-200 200"/>
+    <motor name="codo" joint="codo" ctrlrange="-200 200"/>
+  </actuator>
+</mujoco>

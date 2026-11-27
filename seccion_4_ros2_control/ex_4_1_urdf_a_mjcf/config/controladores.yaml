@@ -1,0 +1,15 @@
+# Controladores de ros2_control para el brazo (ejemplo 4.1).
+controller_manager:
+  ros__parameters:
+    update_rate: 100            # Hz del bucle read → update → write
+
+joint_state_broadcaster:        # estados de las joints → /joint_states
+  ros__parameters:
+    type: joint_state_broadcaster/JointStateBroadcaster
+
+controlador_trayectoria:        # sigue trayectorias (acción FollowJointTrajectory)
+  ros__parameters:
+    type: joint_trajectory_controller/JointTrajectoryController
+    joints: [hombro, codo]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]

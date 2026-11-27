@@ -1,0 +1,45 @@
+<!-- GENERADO por scripts/generar_mjcf.sh a partir de urdf/brazo.urdf.xacro y mjcf/entradas_mujoco.xml.
+     No editar a mano: modificar el URDF o las entradas y regenerar. -->
+<mujoco model="brazo">
+  <compiler angle="radian" meshdir="assets/" texturedir="assets/"/>
+  <worldbody>
+    <body name="brazo">
+      <inertial pos="0.25 0 0" quat="0.5 0.5 0.5 0.5" mass="2.5" diaginertia="0.0530833 0.0530833 0.002"/>
+      <joint name="hombro" range="-3 3" actuatorfrcrange="-200 200" damping="0.1" axis="0 -1 0"/>
+      <geom size="0.04 0.25" pos="0.25 0 0" quat="0.707107 0 0.707107 0" type="cylinder" contype="0" conaffinity="0" group="2" rgba="0.2 0.45 0.85 1" density="0" class="visual"/>
+      <geom size="0.04 0.25" pos="0.25 0 0" quat="0.707107 0 0.707107 0" type="cylinder" class="collision" group="3" contype="1" conaffinity="1" material="bright_orange"/>
+      <body name="antebrazo" pos="0.5 0 0">
+        <inertial pos="0.2 0 0" quat="0.5 0.5 0.5 0.5" mass="1.1" diaginertia="0.0149142 0.0149142 0.000495"/>
+        <joint name="codo" range="-3 3" actuatorfrcrange="-200 200" damping="0.1" axis="0 -1 0"/>
+        <geom size="0.03 0.2" pos="0.2 0 0" quat="0.707107 0 0.707107 0" type="cylinder" contype="0" conaffinity="0" group="2" rgba="0.9 0.5 0.15 1" density="0" class="visual"/>
+        <geom size="0.03 0.2" pos="0.2 0 0" quat="0.707107 0 0.707107 0" type="cylinder" class="collision" group="3" contype="1" conaffinity="1" material="bright_orange"/>
+        <site name="antebrazo" pos="0 0 0" quat="1.0 0 0 0"/>
+      </body>
+      <site name="brazo" pos="0 0 0" quat="1.0 0 0 0"/>
+    </body>
+    <site name="mundo" pos="0 0 0" quat="1.0 0 0 0"/>
+  </worldbody>
+  <option timestep="0.001" integrator="implicitfast"/>
+  <actuator>
+    <!-- Los nombres coinciden con las joints de <ros2_control>: así las asocia
+           mujoco_ros2_control. position + interfaz "position" = soporte nativo.
+           kp alto: un servo de posición sin compensar la gravedad deja un error
+           estacionario ≈ par de gravedad / kp (13.7 N·m / 3000 ≈ 0.005 rad). -->
+    <position name="hombro" joint="hombro" kp="3000" dampratio="1.0" ctrlrange="-3 3"/>
+    <position name="codo" joint="codo" kp="1500" dampratio="1.0" ctrlrange="-3 3"/>
+  </actuator>
+  <default>
+    <default class="visual">
+      <geom group="2" type="mesh" contype="0" conaffinity="0"/>
+    </default>
+    <default class="collision">
+      <geom group="3" type="mesh"/>
+    </default>
+    <default class="decomposed_collision">
+      <geom group="4" type="mesh"/>
+    </default>
+  </default>
+  <asset>
+    <material name="bright_orange" rgba="1 0.5 0 1"/>
+  </asset>
+</mujoco>

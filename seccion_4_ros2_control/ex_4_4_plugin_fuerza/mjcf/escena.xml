@@ -1,0 +1,9 @@
+<!-- Escena del ejemplo 4.4: brazo con herramienta y sensor F/T, suelo y luz. -->
+<mujoco model="escena_brazo_herramienta">
+  <include file="brazo_herramienta.xml"/>
+  <statistic center="0.4 0 -0.2" extent="1.2"/>
+  <worldbody>
+    <light pos="0 -2 2" dir="0 1 -1"/>
+    <geom name="suelo" type="plane" size="2 2 0.05" pos="0 0 -1" rgba="0.8 0.8 0.8 1"/>
+  </worldbody>
+</mujoco>

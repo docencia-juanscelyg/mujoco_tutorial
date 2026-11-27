@@ -1,0 +1,74 @@
+# Versiones congeladas del tutorial.
+# ÚNICA fuente de verdad: scripts, tests y tutorial_diag leen este fichero.
+# Comprobadas en el sistema el 2026-11-26.
+
+congelado: "2026-11-26"
+
+plataforma:
+  ubuntu: "26.04"          # resolute
+  ubuntu_codename: resolute
+  ros_distro: rolling
+  python: "3.14"
+
+ros_apt:
+  # Paquetes deb (repositorio packages.ros.org/ros2-testing a fecha de congelación)
+  mujoco_vendor: "0.1.2"           # ros-rolling-mujoco-vendor
+  mujoco_ros2_control: "0.1.4"     # ros-rolling-mujoco-ros2-control(-demos)
+
+mujoco:
+  # Versión de la librería C que trae mujoco_vendor.
+  # Cómo comprobarla: grep mjVERSION_HEADER /opt/ros/rolling/opt/mujoco_vendor/include/mujoco/mujoco.h
+  #   -> 3012000 equivale a 3.12.0
+  c: "3.12.0"
+
+pip:
+  # Debe cumplirse pip.mujoco == mujoco.c (exactamente).
+  mujoco: "3.12.0"
+  mink: "1.4.0"
+  mujoco-menagerie: "2026.11.3"
+  trimesh: "4.11.4"               # conversor URDF→MJCF de mujoco_ros2_control (ejemplo 4.1)
+  obj2mjcf: "0.0.25"              # ídem (lo llama el conversor aunque no haya mallas)
+
+fuentes:
+  # Usado en el ejemplo 0.5 (compilación desde fuente)
+  mujoco_ros2_control:
+    repo: https://github.com/ros-controls/mujoco_ros2_control.git
+    ref: "0.1.4"   # tag de git (comprobado el 2026-11-26)
+  # Sección 5 (navegación). EasyNav NO tiene paquetes apt para Rolling (solo
+  # para Lyrical): se clona la rama "rolling" en src/Thirdparty. Se fija el
+  # commit para que todos compilen exactamente lo mismo (comprobado el 2026-11-27).
+  easynav:
+    repo: https://github.com/EasyNavigation/EasyNavigation.git
+    rama: rolling
+    ref: "89ab42b9552577576b7f18ab6b08fd57dedcaddd"
+  easynav_plugins:
+    repo: https://github.com/EasyNavigation/easynav_plugins.git
+    rama: rolling
+    ref: "1031cd611bf24e01e1100265a7875acda85e6141"
+  yaets:                                  # dependencia de EasyNav (sin rosdep)
+    repo: https://github.com/fmrico/yaets.git
+    rama: rolling
+    ref: "c63e5c3d0d6c015f252ff075a12e9994137c5066"
+  # Sección 5: MoveIt 2 en Rolling (Ubuntu 26.04) no tiene apt para moveit_servo ni
+  # para los recursos del Panda: se clonan. moveit2 se clona en modo disperso
+  # (solo moveit_ros/moveit_servo).
+  moveit_resources:
+    repo: https://github.com/moveit/moveit_resources.git
+    rama: ros2
+    ref: "e1657c128ea61621777a041e3783c9c7c93db4ca"
+  moveit_servo:
+    repo: https://github.com/moveit/moveit2.git
+    rama: main
+    ref: "5399d2990c1836fbb4ec9b77d08b9d6cb10b3a4b"
+    ruta: moveit_ros/moveit_servo
+  # Modelos MJCF de robots de ROBOTIS (TurtleBot3). No es un paquete ROS.
+  robotis_mujoco_menagerie:
+    repo: https://github.com/ROBOTIS-GIT/robotis_mujoco_menagerie.git
+    rama: main
+    ref: "d8344c0dbe7a00208d0301111523dde65efc174a"
+  # Sección 6: se adaptan piezas (marcha de Raibert, IK de pata) de gaitos.
+  # No se compila: enlaza el libmujoco-dev de Ubuntu, no mujoco_vendor.
+  gaitos:
+    repo: https://github.com/juanscelyg/gaitos.git
+    rama: rolling
+    ref: "c614a467cf965d40624de89d265281e2e4355bca"

@@ -1,0 +1,33 @@
+<!--
+  Brazo de 2 GDL en el plano vertical para la sección 3 (rosbridge propio).
+
+  Igual que el del ejemplo 2.3, pero con actuadores de POSICIÓN: el mando que
+  llega por ROS (/comandos) son ángulos. El ejemplo 3.2 usa un URDF con los
+  mismos nombres de joints (hombro, codo) para robot_state_publisher.
+-->
+<mujoco model="brazo">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.001" integrator="implicitfast"/>
+  <default>
+    <joint type="hinge" axis="0 -1 0" damping="0.1" armature="0.01" range="-3.0 3.0"/>
+    <geom type="capsule" density="1000" contype="0" conaffinity="0"/>
+    <position kp="300" dampratio="1" ctrlrange="-3.0 3.0"/>
+  </default>
+  <worldbody>
+    <light pos="0 -2 2" dir="0 1 -1"/>
+    <geom name="suelo" type="plane" size="1.5 1.5 0.05" pos="0 0 -1" rgba="0.85 0.85 0.85 1"/>
+    <body name="brazo">
+      <joint name="hombro"/>
+      <geom fromto="0 0 0 0.5 0 0" size="0.04" rgba="0.2 0.45 0.85 1"/>
+      <body name="antebrazo" pos="0.5 0 0">
+        <joint name="codo"/>
+        <geom fromto="0 0 0 0.4 0 0" size="0.03" rgba="0.9 0.5 0.15 1"/>
+        <site name="efector" pos="0.4 0 0" size="0.02" rgba="1 0 0 1"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="hombro" joint="hombro"/>
+    <position name="codo" joint="codo"/>
+  </actuator>
+</mujoco>

@@ -1,0 +1,43 @@
+<!--
+  Brazo del ejemplo 4.2 con una HERRAMIENTA de 0.5 kg en la muñeca y un sensor
+  de fuerza/par (ejemplo 4.4).
+
+  Los sensores <force> y <torque> miden la interacción entre un cuerpo hijo
+  (la herramienta) y su padre (el antebrazo), en el marco del site, que debe
+  pertenecer al HIJO. Mide la fuerza que el padre ejerce sobre la herramienta:
+  en reposo, +m·g hacia arriba.
+  Sufijos _force y _torque: el convenio de mujoco_ros2_control para un F/T.
+-->
+<mujoco model="brazo_herramienta">
+  <compiler angle="radian"/>
+  <option timestep="0.001" integrator="implicitfast"/>
+  <worldbody>
+    <body name="brazo">
+      <inertial pos="0.25 0 0" quat="0.5 0.5 0.5 0.5" mass="2.5" diaginertia="0.0530833 0.0530833 0.002"/>
+      <joint name="hombro" range="-3 3" actuatorfrcrange="-200 200" damping="0.1" axis="0 -1 0"/>
+      <geom size="0.04 0.25" pos="0.25 0 0" quat="0.707107 0 0.707107 0" type="cylinder"
+            contype="0" conaffinity="0" rgba="0.2 0.45 0.85 1"/>
+      <body name="antebrazo" pos="0.5 0 0">
+        <inertial pos="0.2 0 0" quat="0.5 0.5 0.5 0.5" mass="1.1" diaginertia="0.0149142 0.0149142 0.000495"/>
+        <joint name="codo" range="-3 3" actuatorfrcrange="-200 200" damping="0.1" axis="0 -1 0"/>
+        <geom size="0.03 0.2" pos="0.2 0 0" quat="0.707107 0 0.707107 0" type="cylinder"
+              contype="0" conaffinity="0" rgba="0.9 0.5 0.15 1"/>
+        <!-- Herramienta soldada a la muñeca (sin joint: unida rígidamente al antebrazo). -->
+        <body name="herramienta" pos="0.4 0 0">
+          <site name="muneca" size="0.015" rgba="1 1 0 1"/>
+          <geom name="herramienta" type="box" size="0.04 0.03 0.03" pos="0.05 0 0" mass="0.5"
+                contype="0" conaffinity="0" rgba="0.3 0.3 0.3 1"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <!-- Mismo nombre que la joint: así lo asocia el plugin y lo buscan las ganancias del PID. -->
+    <motor name="hombro" joint="hombro" ctrlrange="-200 200"/>
+    <motor name="codo" joint="codo" ctrlrange="-200 200"/>
+  </actuator>
+  <sensor>
+    <force name="muneca_force" site="muneca"/>
+    <torque name="muneca_torque" site="muneca"/>
+  </sensor>
+</mujoco>

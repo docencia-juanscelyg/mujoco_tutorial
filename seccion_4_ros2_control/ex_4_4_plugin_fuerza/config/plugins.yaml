@@ -1,0 +1,22 @@
+# Plugins de mujoco_ros2_control (los lee el hardware al arrancar).
+# Cada entrada de mujoco_plugins es una instancia: "type" es el nombre del plugin
+# en su XML de pluginlib y el resto son sus parámetros.
+/**:
+  ros__parameters:
+    mujoco_plugins:
+      sensor_muneca:
+        type: "ex_4_4_plugin_fuerza/SensorFuerzaMuneca"
+        sensor: muneca
+        topic: /fuerza_muneca         # absoluto: si no, sería /sensor_muneca/fuerza_muneca
+        frame_id: mundo
+        publish_rate: 100.0
+        expresar_en: mundo
+      # Segunda instancia del MISMO plugin: en el marco del sensor, con frame_id
+      # "muneca" (link fijo del URDF en el mismo punto que el site).
+      sensor_muneca_local:
+        type: "ex_4_4_plugin_fuerza/SensorFuerzaMuneca"
+        sensor: muneca
+        topic: /fuerza_muneca_local
+        frame_id: muneca
+        expresar_en: sensor
+        publish_rate: 50.0

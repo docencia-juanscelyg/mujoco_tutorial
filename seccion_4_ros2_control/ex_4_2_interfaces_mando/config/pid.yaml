@@ -1,0 +1,19 @@
+# Ganancias del PID de posición del plugin MujocoSystemInterface (ejemplo 4.2).
+# Solo se usan cuando la interfaz activa de una joint es "position" y su
+# actuador no es <position> (aquí son <motor>): par = PID(q_ref − q).
+# La parte integral elimina el error estacionario debido a la gravedad.
+#
+# El PID se ejecuta a la frecuencia del controller_manager (200 Hz → dt = 5 ms),
+# NO a la de la física. Para que sea estable con la inercia vista por cada joint
+# (hombro ≈ 0.66 kg·m², codo ≈ 0.06 kg·m²) hace falta dt·d/I ≪ 2 y ωn·dt pequeño:
+#   hombro: ωn = √(200/0.66) ≈ 17 rad/s ;  dt·d/I = 0.005·15/0.66 ≈ 0.11
+#   codo:   ωn = √(60/0.06)  ≈ 32 rad/s ;  dt·d/I = 0.005·3/0.06  ≈ 0.25
+# Con d = 25 en el codo (dt·d/I ≈ 2) el lazo oscila y el par satura.
+/**:
+  ros__parameters:
+    pid_gains:
+      position:
+        hombro: {p: 200.0, i: 150.0, d: 15.0, u_clamp_max: 200.0, u_clamp_min: -200.0,
+                 i_clamp_max: 40.0, i_clamp_min: -40.0}
+        codo:   {p: 60.0, i: 40.0, d: 3.0, u_clamp_max: 200.0, u_clamp_min: -200.0,
+                 i_clamp_max: 15.0, i_clamp_min: -15.0}

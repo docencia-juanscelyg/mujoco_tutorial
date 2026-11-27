@@ -1,0 +1,38 @@
+<!--
+  Robot diferencial mínimo (ejemplo 1.5).
+
+  Se ACOPLA a las escenas generadas con MjSpec.attach. Por eso es un MJCF
+  completo e independiente: se puede abrir solo con
+      python -m mujoco.viewer --mjcf=models/robot_diferencial.xml
+  En la sección 5 se sustituirá por el TurtleBot3 de ROBOTIS.
+-->
+<mujoco model="robot_diferencial">
+  <worldbody>
+    <!-- El chasis lleva freejoint: el robot se mueve libremente por el suelo. -->
+    <body name="chasis" pos="0 0 0.06">
+      <freejoint/>
+      <geom name="chasis" type="cylinder" size="0.12 0.03" mass="2" rgba="0.15 0.15 0.15 1"/>
+      <!-- Rueda loca: esfera sin fricción para que el robot no cabecee. -->
+      <geom name="rueda_loca" type="sphere" size="0.02" pos="0.09 0 -0.04" mass="0.05"
+            friction="0 0 0"/>
+      <!-- Ruedas motrices: cilindros girados 90° alrededor de X para que su eje
+           apunte en Y. Radio 4 cm: tocan el suelo (0.06 − 0.02 − 0.04 = 0). -->
+      <body name="rueda_izq" pos="0 0.13 -0.02" quat="0.7071068 -0.7071068 0 0">
+        <joint name="rueda_izq" type="hinge" axis="0 0 1"/>
+        <geom type="cylinder" size="0.04 0.01" mass="0.1" rgba="0.3 0.3 0.8 1"/>
+      </body>
+      <body name="rueda_der" pos="0 -0.13 -0.02" quat="0.7071068 -0.7071068 0 0">
+        <joint name="rueda_der" type="hinge" axis="0 0 1"/>
+        <geom type="cylinder" size="0.04 0.01" mass="0.1" rgba="0.3 0.3 0.8 1"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- ctrl = velocidad angular deseada de cada rueda (rad/s). kv rígido frente
+         a la poca inercia de las ruedas: la escena usa integrator="implicitfast"
+         (ver ejemplo 1.4). -->
+    <velocity name="rueda_izq" joint="rueda_izq" kv="1" ctrlrange="-10 10"/>
+    <velocity name="rueda_der" joint="rueda_der" kv="1" ctrlrange="-10 10"/>
+  </actuator>
+</mujoco>

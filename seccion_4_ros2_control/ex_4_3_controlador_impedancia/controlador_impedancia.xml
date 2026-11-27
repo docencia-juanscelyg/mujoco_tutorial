@@ -1,0 +1,9 @@
+<!-- Descripción del plugin para pluginlib: el controller_manager lo carga por
+     su "type" (ex_4_3_controlador_impedancia/ControladorImpedancia). -->
+<library path="ex_4_3_controlador_impedancia">
+  <class name="ex_4_3_controlador_impedancia/ControladorImpedancia"
+         type="impedancia::ControladorImpedancia"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>Impedancia articular: τ = K·(q_ref − q) − D·q̇ (mando en esfuerzo).</description>
+  </class>
+</library>

@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ex_5_2_moveit_servo</name>
+  <version>0.1.0</version>
+  <description>Ejemplo 5.2: teleoperación cartesiana con MoveIt Servo del Panda simulado en MuJoCo, con parada antes de colisionar.</description>
+  <maintainer email="autor@tutorial.invalid">Autor del tutorial</maintainer>
+  <license>Apache-2.0</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>moveit_msgs</exec_depend>
+  <exec_depend>shape_msgs</exec_depend>
+  <exec_depend>tf2_ros_py</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>launch_param_builder</exec_depend>
+  <exec_depend>moveit_configs_utils</exec_depend>
+  <!-- Robot, MJCF y controladores del ejemplo 5.1 -->
+  <exec_depend>ex_5_1_moveit_pick_place</exec_depend>
+  <exec_depend>moveit_servo</exec_depend>
+  <exec_depend>mujoco_ros2_control</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>launch_testing</test_depend>
+  <test_depend>launch_testing_ros</test_depend>
+  <!-- colcon test solo carga las dependencias de test -->
+  <test_depend>ex_5_1_moveit_pick_place</test_depend>
+  <test_depend>moveit_servo</test_depend>
+  <test_depend>mujoco_ros2_control</test_depend>
+  <test_depend>mujoco_ros2_control_plugins</test_depend>
+  <test_depend>moveit_resources_panda_description</test_depend>
+  <test_depend>moveit_resources_panda_moveit_config</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

@@ -1,0 +1,29 @@
+<!--
+  Péndulo simple: varilla sin masa + esfera de 1 kg en el extremo (L = 1 m).
+  Se usa en la sección 0 para comprobar la instalación y en el 1.1 para medir
+  el periodo.
+-->
+<mujoco model="pendulo">
+  <!-- Opciones globales de simulación:
+       timestep   paso de integración (s): 1000 pasos = 1 s
+       integrator RK4 = Runge-Kutta de 4º orden, preciso para sistemas sin contacto
+       gravity    vector de gravedad (m/s²) -->
+  <option timestep="0.001" integrator="RK4" gravity="0 0 -9.81"/>
+
+  <worldbody>
+    <!-- Luz y suelo: solo para el visor; no intervienen en la dinámica del péndulo. -->
+    <light pos="0 0 3" dir="0 0 -1"/>
+    <geom name="suelo" type="plane" size="2 2 0.1" pos="0 0 -1.5" rgba="0.8 0.8 0.8 1"/>
+
+    <!-- Cuerpo móvil, colgado del origen del mundo. -->
+    <body name="pendulo" pos="0 0 0">
+      <!-- Bisagra en el eje Y: el péndulo oscila en el plano XZ.
+           damping="0": sin rozamiento, la energía se conserva. -->
+      <joint name="bisagra" type="hinge" axis="0 1 0" damping="0"/>
+      <!-- Varilla de 1 m sin masa (fromto: de (0,0,0) a (0,0,-1)). -->
+      <geom name="varilla" type="capsule" fromto="0 0 0 0 0 -1" size="0.01" mass="0"/>
+      <!-- Masa puntual (casi) en el extremo: 1 kg. -->
+      <geom name="masa" type="sphere" pos="0 0 -1" size="0.05" mass="1" rgba="0.2 0.4 0.8 1"/>
+    </body>
+  </worldbody>
+</mujoco>

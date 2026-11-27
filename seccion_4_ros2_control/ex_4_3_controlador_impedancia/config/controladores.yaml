@@ -1,0 +1,15 @@
+# Controladores del ejemplo 4.3 (robot del ejemplo 4.2: actuadores motor).
+controller_manager:
+  ros__parameters:
+    update_rate: 500
+
+joint_state_broadcaster:
+  ros__parameters:
+    type: joint_state_broadcaster/JointStateBroadcaster
+
+impedancia:
+  ros__parameters:
+    type: ex_4_3_controlador_impedancia/ControladorImpedancia
+    joints: [hombro, codo]
+    rigidez: [150.0, 60.0]          # N·m/rad
+    amortiguamiento: [12.0, 3.0]    # N·m·s/rad

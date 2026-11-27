@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!--
+  Panda para el ejemplo 5.1: el URDF de moveit_resources_panda_description (el
+  que conoce MoveIt) + un bloque ros2_control con el hardware de MuJoCo.
+  El MJCF (mujoco_model) lo genera scripts/generar_escena_panda.py al compilar:
+  sus joints se llaman igual que las del URDF (panda_joint1..7, panda_finger_joint1).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="panda">
+  <xacro:arg name="headless" default="false"/>
+  <xacro:arg name="mujoco_model" default="$(find ex_5_1_moveit_pick_place)/mjcf/escena_panda.xml"/>
+
+  <xacro:include filename="$(find moveit_resources_panda_description)/urdf/panda.urdf.xacro"/>
+
+  <xacro:macro name="articulacion" params="nombre">
+    <joint name="${nombre}">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="MujocoSystem" type="system">
+    <hardware>
+      <plugin>mujoco_ros2_control/MujocoSystemInterface</plugin>
+      <param name="mujoco_model">$(arg mujoco_model)</param>
+      <param name="headless">$(arg headless)</param>
+      <!-- Estado inicial: brazo en "ready" y pinza abierta (keyframe del MJCF) -->
+      <param name="initial_keyframe">listo</param>
+    </hardware>
+    <xacro:articulacion nombre="panda_joint1"/>
+    <xacro:articulacion nombre="panda_joint2"/>
+    <xacro:articulacion nombre="panda_joint3"/>
+    <xacro:articulacion nombre="panda_joint4"/>
+    <xacro:articulacion nombre="panda_joint5"/>
+    <xacro:articulacion nombre="panda_joint6"/>
+    <xacro:articulacion nombre="panda_joint7"/>
+    <!-- panda_finger_joint2 es mimic en el URDF: lo calculan robot_state_publisher
+         y MoveIt; en MuJoCo lo arrastra la igualdad del modelo de Menagerie. -->
+    <xacro:articulacion nombre="panda_finger_joint1"/>
+  </ros2_control>
+</robot>

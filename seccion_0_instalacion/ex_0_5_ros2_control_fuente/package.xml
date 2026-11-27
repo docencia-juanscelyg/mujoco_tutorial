@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ex_0_5_ros2_control_fuente</name>
+  <version>0.1.0</version>
+  <description>Ejemplo 0.5: compilar mujoco_ros2_control desde fuente en Release y ejecutar sus tests.</description>
+  <maintainer email="autor@tutorial.invalid">Autor del tutorial</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>tutorial_versions</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>launch_testing</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

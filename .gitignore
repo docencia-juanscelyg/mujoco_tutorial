@@ -1,0 +1,23 @@
+# Artefactos de colcon (por si se compila dentro del repo)
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Salidas de los ejemplos
+*.mp4
+*.png.tmp
+informe_diag*.md
+MUJOCO_LOG.TXT
+
+# Editores
+.vscode/
+.idea/
+*.swp

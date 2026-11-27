@@ -1,0 +1,25 @@
+<!--
+  Péndulo para comparar integradores (ejemplo 1.4).
+
+  comparar_integradores.py cambia en tiempo de ejecución el integrador, el paso,
+  el amortiguamiento de la bisagra y si el actuador está activo: todos son
+  campos de MjModel que se pueden modificar después de compilar.
+-->
+<mujoco model="pendulo_integradores">
+  <option timestep="0.01" integrator="RK4">
+    <!-- energy: MuJoCo calcula d.energy = [potencial, cinética] en cada paso. -->
+    <flag energy="enable"/>
+  </option>
+  <worldbody>
+    <body name="pendulo">
+      <joint name="bisagra" type="hinge" axis="0 1 0"/>
+      <geom type="capsule" fromto="0 0 0 0 0 -1" size="0.01" mass="0"/>
+      <geom type="sphere" pos="0 0 -1" size="0.05" mass="1"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <!-- Servo de velocidad muy rígido (kv = 300), en el grupo 1 para poder
+         desactivarlo con opt.disableactuator. Con ctrl = 0 frena la bisagra. -->
+    <velocity name="freno" joint="bisagra" kv="300" group="1"/>
+  </actuator>
+</mujoco>

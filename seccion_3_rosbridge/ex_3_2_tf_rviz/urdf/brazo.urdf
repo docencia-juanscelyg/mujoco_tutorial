@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<!--
+  URDF del brazo del ejemplo 3.1, para robot_state_publisher y RViz.
+
+  Debe describir la MISMA cinemática que models/brazo.xml de ex_3_1:
+    - joints con los mismos nombres (hombro, codo) y eje (0 -1 0),
+    - mismas distancias (0.5 m entre hombro y codo, 0.4 m hasta el efector).
+  Si no coinciden, RViz dibuja un robot distinto del que simula MuJoCo:
+  el nodo verificar_tf lo detecta comparando ambos TF del efector.
+  Los cilindros de URDF tienen su eje en Z: rpy="0 1.5708 0" los tumba sobre X.
+-->
+<robot name="brazo">
+  <material name="azul"><color rgba="0.2 0.45 0.85 1"/></material>
+  <material name="naranja"><color rgba="0.9 0.5 0.15 1"/></material>
+
+  <link name="mundo"/>
+
+  <link name="brazo">
+    <visual>
+      <origin xyz="0.25 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.04" length="0.5"/></geometry>
+      <material name="azul"/>
+    </visual>
+  </link>
+  <joint name="hombro" type="revolute">
+    <parent link="mundo"/>
+    <child link="brazo"/>
+    <origin xyz="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-3.0" upper="3.0" effort="100" velocity="10"/>
+  </joint>
+
+  <link name="antebrazo">
+    <visual>
+      <origin xyz="0.2 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.03" length="0.4"/></geometry>
+      <material name="naranja"/>
+    </visual>
+  </link>
+  <joint name="codo" type="revolute">
+    <parent link="brazo"/>
+    <child link="antebrazo"/>
+    <origin xyz="0.5 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-3.0" upper="3.0" effort="100" velocity="10"/>
+  </joint>
+
+  <link name="efector"/>
+  <joint name="efector_fijo" type="fixed">
+    <parent link="antebrazo"/>
+    <child link="efector"/>
+    <origin xyz="0.4 0 0"/>
+  </joint>
+</robot>

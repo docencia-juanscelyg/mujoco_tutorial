@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ex_6_1_go2_trote</name>
+  <version>0.1.0</version>
+  <description>Ejemplo 6.1 (proyecto final): Unitree Go2 de MuJoCo Menagerie trotando con heurística de Raibert e IK analítica de pata (adaptado de gaitos), mandado por /cmd_vel.</description>
+  <maintainer email="autor@tutorial.invalid">Autor del tutorial</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>mujoco_vendor</depend>
+  <depend>ex_0_4_hola_mujoco</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>rclcpp</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>rosgraph_msgs</depend>
+  <depend>tf2_ros</depend>
+  <build_depend>libglfw3-dev</build_depend>
+
+  <exec_depend>teleop_twist_keyboard</exec_depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>launch_testing</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,117 @@
+# Parámetros de EasyNav para el TurtleBot3 Burger simulado en MuJoCo (ejemplo 5.3).
+#
+# Pila "costmap" de easynav_plugins:
+#   mapas      CostmapMapsManager   mapa estático (lo envía el simulador) + obstáculos del láser + inflado
+#   localizador AMCLLocalizer       filtro de partículas sobre el costmap, con /odom
+#   planificador CostmapPlanner     A* sobre el costmap
+#   controlador RegulatedPurePursuit seguimiento del camino → cmd_vel_stamped
+# Adaptado de los ficheros costmap.rpp.params.yaml de easynav_playgrounds (Apache 2.0).
+# Todos los nodos usan el reloj simulado (/clock del simulador).
+
+controller_node:
+  ros__parameters:
+    use_sim_time: true
+    use_cmd_vel_stamped: true          # publica geometry_msgs/TwistStamped en cmd_vel_stamped
+    robot_limits:                      # TB3 Burger: 0.22 m/s y 2.84 rad/s como máximo
+      max_linear_vel: 0.20
+      min_linear_vel: 0.0
+      max_angular_vel: 1.5
+      max_linear_acc: 0.5
+      max_linear_decel: 0.5
+      max_angular_acc: 2.0
+      max_angular_decel: 2.0
+    controller_types: [rpp]
+    rpp:
+      rt_freq: 30.0
+      plugin: easynav_regulated_pp_controller/RegulatedPurePursuitController
+      safety_margin: 0.03
+      use_dynamic_window: false
+      allow_reversing: false
+      lookahead_dist: 0.35
+      min_lookahead_dist: 0.2
+      max_lookahead_dist: 0.5
+      lookahead_time: 1.5
+      use_velocity_scaled_lookahead_dist: true
+      use_rotate_to_heading: true
+      rotate_to_heading_angular_vel: 1.0
+      rotate_to_heading_min_angle: 0.785
+      use_regulated_linear_velocity_scaling: true
+      regulated_linear_scaling_min_radius: 0.5
+      regulated_linear_scaling_min_speed: 0.08
+      use_fixed_curvature_lookahead: false
+      curvature_lookahead_dist: 0.5
+      interpolate_curvature_after_goal: false
+      use_obstacle_regulated_linear_velocity_scaling: true
+      obstacle_scaling_dist: 0.25
+      obstacle_scaling_gain: 0.5
+      min_approach_linear_velocity: 0.05
+      approach_velocity_scaling_dist: 0.4
+      xy_goal_tolerance: 0.1
+      yaw_goal_tolerance: 3.2          # los waypoints no exigen orientación final
+
+localizer_node:
+  ros__parameters:
+    use_sim_time: true
+    localizer_types: [costmap]
+    costmap:
+      rt_freq: 50.0
+      freq: 5.0
+      reseed_freq: 1.0
+      plugin: easynav_costmap_localizer/AMCLLocalizer
+      num_particles: 200
+      noise_translation: 0.02
+      noise_rotation: 0.05
+      noise_translation_to_rotation: 0.05
+      initial_pose:                    # inicio de la escena del 1.5, mirando a la meta
+        x: -2.3
+        y: -2.3
+        yaw: 0.785398
+        std_dev_xy: 0.05
+        std_dev_yaw: 0.02
+
+maps_manager_node:
+  ros__parameters:
+    use_sim_time: true
+    map_types: [costmap]
+    costmap:
+      freq: 10.0
+      plugin: easynav_costmap_maps_manager/CostmapMapsManager
+      # Sin package/map_path_file: el mapa llega por
+      # /maps_manager_node/costmap/incoming_map, generado por el simulador.
+      filters: [obstacles, inflation]
+      obstacles:
+        plugin: easynav_costmap_maps_manager/CostmapMapsManager/ObstaclesFilter
+      inflation:
+        plugin: easynav_costmap_maps_manager/CostmapMapsManager/InflationFilter
+        inflation_radius: 0.35
+        cost_scaling_factor: 6.0
+
+planner_node:
+  ros__parameters:
+    use_sim_time: true
+    planner_types: [costmap]
+    costmap:
+      freq: 1.0
+      plugin: easynav_costmap_planner/CostmapPlanner
+      cost_factor: 10.0
+      continuous_replan: true
+
+sensors_node:
+  ros__parameters:
+    use_sim_time: true
+    forget_time: 0.5
+    sensors: [laser1]
+    laser1:
+      topic: scan
+      type: sensor_msgs/msg/LaserScan
+
+system_node:
+  ros__parameters:
+    use_sim_time: true
+    use_real_time: true
+    robot_geometry:                    # TB3 Burger: 138 × 178 mm
+      radius: 0.11
+      inscribed_radius: 0.07
+      height: 0.2
+    position_tolerance: 0.15
+    angle_tolerance: 3.2

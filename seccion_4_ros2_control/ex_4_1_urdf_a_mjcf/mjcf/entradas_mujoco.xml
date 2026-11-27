@@ -1,0 +1,18 @@
+<!--
+  Entradas del conversor URDF→MJCF (make_mjcf_from_robot_description.py).
+  Lo que hay en <raw_inputs> se copia tal cual en el MJCF generado: aquí van
+  las cosas que el URDF no sabe expresar (opciones de MuJoCo y actuadores).
+-->
+<mujoco_inputs>
+  <raw_inputs>
+    <option timestep="0.001" integrator="implicitfast"/>
+    <actuator>
+      <!-- Los nombres coinciden con las joints de <ros2_control>: así las asocia
+           mujoco_ros2_control. position + interfaz "position" = soporte nativo.
+           kp alto: un servo de posición sin compensar la gravedad deja un error
+           estacionario ≈ par de gravedad / kp (13.7 N·m / 3000 ≈ 0.005 rad). -->
+      <position name="hombro" joint="hombro" kp="3000" dampratio="1.0" ctrlrange="-3 3"/>
+      <position name="codo" joint="codo" kp="1500" dampratio="1.0" ctrlrange="-3 3"/>
+    </actuator>
+  </raw_inputs>
+</mujoco_inputs>

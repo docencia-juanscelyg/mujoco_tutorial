@@ -1,0 +1,74 @@
+<!--
+  Brazo plano de 2 grados de libertad, escrito desde cero (ejemplo 1.2).
+
+  Se mueve en el plano horizontal XY (bisagras con eje Z), así que la gravedad
+  no lo hace caer. Muestra los elementos básicos de MJCF:
+    compiler, option, default (clases), asset (textura y material),
+    cuerpos anidados, joints con límites, geoms, inercias (calculadas e
+    indicadas a mano), sites y keyframes.
+-->
+<mujoco model="brazo_2gdl">
+  <!-- angle="radian": ángulos en radianes (por defecto MJCF usa grados).
+       autolimits="true": basta con escribir range para que el límite se active. -->
+  <compiler angle="radian" autolimits="true"/>
+
+  <option timestep="0.002" gravity="0 0 -9.81"/>
+
+  <!-- ===================== Valores por defecto ===================== -->
+  <!-- Las clases evitan repetir atributos. Una clase hija hereda de su madre. -->
+  <default>
+    <!-- Clase raíz: se aplica a TODOS los elementos que no digan otra cosa. -->
+    <geom rgba="0.8 0.8 0.8 1"/>
+    <default class="brazo">
+      <joint type="hinge" axis="0 0 1" damping="0.5" armature="0.01"/>
+      <!-- density en kg/m³: la masa se calcula a partir del volumen de la geometría. -->
+      <geom type="capsule" size="0.03" density="1000"/>
+      <default class="eslabon1">
+        <geom rgba="0.20 0.45 0.85 1"/>
+      </default>
+      <default class="eslabon2">
+        <geom rgba="0.90 0.50 0.15 1"/>
+      </default>
+    </default>
+  </default>
+
+  <!-- ===================== Recursos ===================== -->
+  <asset>
+    <texture name="cuadros" type="2d" builtin="checker" rgb1="0.2 0.3 0.4" rgb2="0.3 0.4 0.5"
+             width="300" height="300"/>
+    <material name="suelo" texture="cuadros" texrepeat="5 5" reflectance="0.1"/>
+  </asset>
+
+  <!-- ===================== Mundo ===================== -->
+  <worldbody>
+    <light pos="0 0 3" dir="0 0 -1" diffuse="0.8 0.8 0.8"/>
+    <geom name="suelo" type="plane" size="1 1 0.05" material="suelo"/>
+    <!-- Pedestal: geometría del mundo (fija). -->
+    <geom name="pedestal" type="cylinder" size="0.06 0.05" pos="0 0 0.05" rgba="0.3 0.3 0.3 1"/>
+
+    <!-- Primer eslabón. pos: posición del marco del cuerpo respecto a su padre (el mundo). -->
+    <body name="eslabon1" pos="0 0 0.14" childclass="brazo">
+      <!-- La bisagra está en el origen del cuerpo. range en radianes (compiler angle). -->
+      <joint name="hombro" range="-2.6 2.6"/>
+      <!-- Sin <inertial>: MuJoCo calcula masa e inercia a partir de la geometría
+           (cápsula de r = 3 cm y 0.5 m de longitud con densidad 1000). -->
+      <geom name="eslabon1" class="eslabon1" fromto="0 0 0 0.5 0 0"/>
+
+      <!-- Segundo eslabón, hijo del primero: se coloca en el extremo (0.5 m). -->
+      <body name="eslabon2" pos="0.5 0 0">
+        <joint name="codo" range="-2.4 2.4"/>
+        <!-- Con <inertial>, la masa e inercia se toman de aquí y NO de las geoms.
+             Útil cuando se conocen las del robot real (p. ej. por CAD). -->
+        <inertial pos="0.2 0 0" mass="0.8" diaginertia="0.0004 0.012 0.012"/>
+        <geom name="eslabon2" class="eslabon2" fromto="0 0 0 0.4 0 0" size="0.025"/>
+        <!-- Site: punto de referencia sin física. Lo usamos como efector final. -->
+        <site name="efector" pos="0.4 0 0" size="0.02" rgba="1 0 0 1"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <!-- ===================== Poses guardadas ===================== -->
+  <keyframe>
+    <key name="home" qpos="0.5 -0.8"/>
+  </keyframe>
+</mujoco>

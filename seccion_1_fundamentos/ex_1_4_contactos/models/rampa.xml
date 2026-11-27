@@ -1,0 +1,29 @@
+<!--
+  Caja sobre una rampa (ejemplo 1.4).
+
+  La rampa se dibuja horizontal: caja_rampa.py la inclina con MjSpec antes de
+  compilar (ver el README: por qué no basta con cambiar m.geom_quat después).
+
+  Modelo de contacto:
+    cone="elliptic"  cono de fricción elíptico (más fiel a Coulomb que el piramidal)
+    impratio="10"    hace la fricción "más dura" que la normal: evita que la caja
+                     repte lentamente por debajo del límite de deslizamiento
+-->
+<mujoco model="rampa">
+  <option timestep="0.002" cone="elliptic" impratio="10"/>
+
+  <worldbody>
+    <light pos="0 -1 3" dir="0 0.3 -1"/>
+    <!-- Rampa: caja fina de 2 × 1 m. Su cara superior pasa por el origen. -->
+    <geom name="rampa" type="box" size="1 0.5 0.05" pos="0 0 -0.05" friction="0.5"
+          rgba="0.6 0.6 0.6 1"/>
+    <body name="caja" pos="0 0 0.05">
+      <!-- freejoint: 6 GDL (3 de posición + 3 de rotación); qpos = [x y z qw qx qy qz]. -->
+      <freejoint/>
+      <!-- friction = [deslizamiento, torsión, rodadura]. MuJoCo usa el MÁXIMO de las
+           dos geoms en contacto; aquí se ponen iguales. -->
+      <geom name="caja" type="box" size="0.05 0.05 0.05" mass="1" friction="0.5"
+            rgba="0.85 0.4 0.1 1"/>
+    </body>
+  </worldbody>
+</mujoco>

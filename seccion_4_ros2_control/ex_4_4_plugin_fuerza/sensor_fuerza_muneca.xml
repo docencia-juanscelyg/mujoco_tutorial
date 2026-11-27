@@ -1,0 +1,8 @@
+<!-- Descripción del plugin: se registra en el índice de mujoco_ros2_control_plugins. -->
+<library path="ex_4_4_plugin_fuerza">
+  <class name="ex_4_4_plugin_fuerza/SensorFuerzaMuneca"
+         type="sensor_fuerza::SensorFuerzaMuneca"
+         base_class_type="mujoco_ros2_control_plugins::MuJoCoROS2ControlPluginBase">
+    <description>Publica el sensor F/T de muñeca (force + torque del MJCF) como WrenchStamped en el marco del mundo.</description>
+  </class>
+</library>

@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<!--
+  Brazo de 2 GDL del tutorial descrito en URDF/xacro para ros2_control (ejemplo 4.1).
+
+  Tres partes:
+    1. Cinemática y dinámica (links con <inertial>, <visual>, <collision>).
+       El conversor URDF→MJCF necesita las inercias: sin ellas MuJoCo no
+       sabe simular el cuerpo.
+    2. <ros2_control>: el "hardware" es mujoco_ros2_control/MujocoSystemInterface,
+       que carga el MJCF GENERADO (mjcf/escena.xml).
+    3. Por cada joint, sus interfaces: mando de posición y estados de
+       posición, velocidad y esfuerzo.
+-->
+<robot name="brazo" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="headless" default="false"/>
+  <xacro:arg name="mujoco_model" default="$(find ex_4_1_urdf_a_mjcf)/mjcf/escena.xml"/>
+
+  <material name="azul"><color rgba="0.2 0.45 0.85 1"/></material>
+  <material name="naranja"><color rgba="0.9 0.5 0.15 1"/></material>
+
+  <!-- Eslabón como cilindro tumbado sobre X: visual, colisión e inercia. -->
+  <xacro:macro name="eslabon" params="nombre longitud radio masa material">
+    <link name="${nombre}">
+      <visual>
+        <origin xyz="${longitud/2} 0 0" rpy="0 ${pi/2} 0"/>
+        <geometry><cylinder radius="${radio}" length="${longitud}"/></geometry>
+        <material name="${material}"/>
+      </visual>
+      <collision>
+        <origin xyz="${longitud/2} 0 0" rpy="0 ${pi/2} 0"/>
+        <geometry><cylinder radius="${radio}" length="${longitud}"/></geometry>
+      </collision>
+      <!-- Cilindro macizo: Ixx (eje) = m r²/2; Iyy = Izz = m (3r² + L²)/12 -->
+      <inertial>
+        <origin xyz="${longitud/2} 0 0"/>
+        <mass value="${masa}"/>
+        <inertia ixx="${masa*radio*radio/2}" iyy="${masa*(3*radio*radio+longitud*longitud)/12}"
+                 izz="${masa*(3*radio*radio+longitud*longitud)/12}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <link name="mundo"/>
+  <xacro:eslabon nombre="brazo" longitud="0.5" radio="0.04" masa="2.5" material="azul"/>
+  <xacro:eslabon nombre="antebrazo" longitud="0.4" radio="0.03" masa="1.1" material="naranja"/>
+
+  <joint name="hombro" type="revolute">
+    <parent link="mundo"/>
+    <child link="brazo"/>
+    <origin xyz="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-3.0" upper="3.0" effort="200" velocity="5"/>
+    <dynamics damping="0.1"/>
+  </joint>
+  <joint name="codo" type="revolute">
+    <parent link="brazo"/>
+    <child link="antebrazo"/>
+    <origin xyz="0.5 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-3.0" upper="3.0" effort="200" velocity="5"/>
+    <dynamics damping="0.1"/>
+  </joint>
+
+  <ros2_control name="MujocoSystem" type="system">
+    <hardware>
+      <plugin>mujoco_ros2_control/MujocoSystemInterface</plugin>
+      <param name="mujoco_model">$(arg mujoco_model)</param>
+      <param name="headless">$(arg headless)</param>
+    </hardware>
+    <joint name="hombro">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="codo">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+  </ros2_control>
+</robot>

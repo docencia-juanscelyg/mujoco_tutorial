@@ -1,0 +1,21 @@
+# Dos controladores sobre las MISMAS joints, cada uno con una interfaz de mando.
+# Solo uno puede estar activo a la vez (reclaman las mismas joints).
+controller_manager:
+  ros__parameters:
+    update_rate: 200
+
+joint_state_broadcaster:
+  ros__parameters:
+    type: joint_state_broadcaster/JointStateBroadcaster
+
+control_posicion:               # /control_posicion/commands: ángulos (rad)
+  ros__parameters:
+    type: forward_command_controller/ForwardCommandController
+    joints: [hombro, codo]
+    interface_name: position
+
+control_esfuerzo:               # /control_esfuerzo/commands: pares (N·m)
+  ros__parameters:
+    type: forward_command_controller/ForwardCommandController
+    joints: [hombro, codo]
+    interface_name: effort

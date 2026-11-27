@@ -1,0 +1,53 @@
+<!--
+  Eslabón con tres tipos de actuador y cinco sensores (ejemplo 1.3).
+
+  Un eslabón de 0.4 m cuelga de una bisagra horizontal (eje Y) y la gravedad
+  tira de él. Sobre la misma bisagra hay tres actuadores, cada uno en un
+  "grupo" distinto. El programa activa uno y desactiva los otros con
+  opt.disableactuator.
+
+  Sensores: encoder, tacómetro, giroscopio y acelerómetro (IMU sobre el eje)
+  y par del motor. El atributo `noise` NO lo aplica MuJoCo: solo se guarda en
+  m->sensor_noise. El programa C++ lo lee y añade el ruido él mismo.
+-->
+<mujoco model="servo_imu">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.001" gravity="0 0 -9.81"/>
+
+  <worldbody>
+    <light pos="0 -2 2" dir="0 1 -1"/>
+    <geom name="soporte" type="box" size="0.05 0.05 0.05" pos="0 0.1 0" rgba="0.3 0.3 0.3 1"/>
+    <body name="eslabon">
+      <joint name="articulacion" type="hinge" axis="0 1 0" damping="0.05" range="-2.5 2.5"/>
+      <geom type="capsule" fromto="0 0 0 0 0 -0.4" size="0.03" mass="1" rgba="0.2 0.5 0.8 1"/>
+      <!-- La IMU está SOBRE el eje de giro: allí la aceleración lineal es nula y el
+           acelerómetro solo mide la gravedad (útil para estimar la inclinación). -->
+      <site name="imu" size="0.02" rgba="1 0.5 0 1"/>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- motor: par directo, ctrl en N·m. El control lo hace nuestro programa. -->
+    <motor name="motor" joint="articulacion" ctrlrange="-10 10" group="0"/>
+    <!-- position: servo interno, par = kp·(ctrl − q) − kv·q̇. dampratio=1 elige kv
+         para amortiguamiento crítico. ctrl = ángulo deseado (rad). -->
+    <position name="servo_posicion" joint="articulacion" kp="100" dampratio="1"
+              ctrlrange="-2.5 2.5" group="1"/>
+    <!-- velocity: par = kv·(ctrl − q̇). ctrl = velocidad deseada (rad/s). -->
+    <velocity name="servo_velocidad" joint="articulacion" kv="5" ctrlrange="-10 10" group="2"/>
+  </actuator>
+
+  <sensor>
+    <jointpos name="encoder" joint="articulacion"/>
+    <jointvel name="tacometro" joint="articulacion" noise="0.05"/>
+    <gyro name="giroscopio" site="imu" noise="0.02"/>
+    <accelerometer name="acelerometro" site="imu" noise="0.3"/>
+    <actuatorfrc name="par_motor" actuator="motor"/>
+  </sensor>
+
+  <!-- Parámetros propios del ejemplo, leídos desde C++ (m->numeric_data). -->
+  <custom>
+    <numeric name="cuentas_encoder" data="1024"/>    <!-- resolución: cuentas por vuelta -->
+    <numeric name="sesgo_giroscopio" data="0.03"/>   <!-- rad/s: error constante del giróscopo -->
+  </custom>
+</mujoco>

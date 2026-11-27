@@ -1,0 +1,30 @@
+# Parámetros de MoveIt Servo para el Panda en MuJoCo (ejemplo 5.2).
+# Basado en moveit_servo/config/panda_simulated_config.yaml (BSD-3).
+moveit_servo:
+  move_group_name: panda_arm
+  publish_period: 0.01                 # 100 Hz de mandos hacia el controlador
+  max_expected_latency: 0.1
+  incoming_command_timeout: 0.2        # sin twist en 0.2 s → se para
+  command_in_type: "speed_units"       # twist en m/s y rad/s
+  command_out_type: trajectory_msgs/JointTrajectory
+  command_out_topic: /panda_arm_controller/joint_trajectory   # el JTC acepta trayectorias por topic
+  publish_joint_positions: true
+  publish_joint_velocities: true
+  publish_joint_accelerations: false
+  use_smoothing: true
+  smoothing_filter_plugin_name: "online_signal_smoothing::AccelerationLimitedPlugin"
+  is_primary_planning_scene_monitor: true
+  check_octomap_collisions: false
+  lower_singularity_threshold: 17.0      # valores por defecto de Servo (la demo usa 10)
+  hard_stop_singularity_threshold: 30.0
+  leaving_singularity_threshold_multiplier: 2.0
+  joint_limit_margins: [0.12]
+  cartesian_command_in_topic: ~/delta_twist_cmds
+  joint_command_in_topic: ~/delta_joint_cmds
+  joint_topic: /joint_states
+  status_topic: ~/status
+  # Colisiones: Servo frena al acercarse a la escena y se detiene si va a chocar.
+  check_collisions: true
+  collision_check_rate: 20.0
+  self_collision_proximity_threshold: 0.01
+  scene_collision_proximity_threshold: 0.03
