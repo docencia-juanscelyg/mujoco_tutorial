@@ -39,6 +39,11 @@ Dependencias que no hay por apt en Rolling y se clonan en `src/Thirdparty`, con 
 - 5.2: `moveit_servo`, checkout disperso de moveit2;
 - 5.3: EasyNav, `easynav_plugins`, `yaets` y `robotis_mujoco_menagerie`.
 
+Las clona todas, en el commit fijado, [`tools/clonar_terceros.py`](../tools/clonar_terceros.py) (es lo mismo que hace el CI):
+```bash
+python3 ~/mujoco_tutorial/src/mujoco_tutorial/tools/clonar_terceros.py
+```
+
 MoveIt 2 sí está por apt. Los GIF los genera `tools/capturar_ros.py`:
 - 5.1 y 5.2: reproducción de `/joint_states` reales;
 - 5.3: captura de RViz.

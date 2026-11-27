@@ -175,7 +175,9 @@ colcon test-result --test-result-base build/ex_0_2_paquetes_apt --verbose
 
 Los launch tests usan `ROS_DOMAIN_ID` 41 y 42 y `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, para no interferir con otros robots ni entre sí.
 
-## Avisos normales en el log (no son errores)
+## Problemas frecuentes
+
+### Avisos normales en el log (no son errores)
 - `rmem_max ... lower than the recommended minimum` (CycloneDDS). Ver [FAQ](../../docs/FAQ.md).
 - `Could not enable FIFO RT scheduling policy`: no hay permisos de tiempo real. Es irrelevante en simulación.
 - `OpenGL error 0x502 in or before mjr_makeContext` en headless: el contexto offscreen se crea igualmente.

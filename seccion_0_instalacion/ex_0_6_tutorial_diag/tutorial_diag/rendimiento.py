@@ -18,7 +18,7 @@ import time
 
 import mujoco
 
-from tutorial_diag.resultado import FALLO, OK, Resultado
+from tutorial_diag.resultado import AVISO, FALLO, OK, Resultado
 
 RTF_MIN = 10.0
 FPS_MIN = 60.0
@@ -68,12 +68,24 @@ def medir_fps(segundos_pared: float = 2.0) -> float:
         return n / (time.perf_counter() - t0)
 
 
-def comprobar_rendimiento() -> list[Resultado]:
+def estado_umbral(valor: float, minimo: float, estricto: bool = True) -> str:
+    """OK si ``valor >= minimo``. Si no, FALLO o, con ``estricto=False``, AVISO.
+
+    El modo no estricto es el del CI (``check --ci``): los runners de GitHub no
+    tienen GPU y renderizan por software, así que el FPS mide la máquina, no
+    la instalación. Se informa igual, pero no cambia el veredicto.
+    """
+    if valor >= minimo:
+        return OK
+    return FALLO if estricto else AVISO
+
+
+def comprobar_rendimiento(estricto: bool = True) -> list[Resultado]:
     """Las dos filas de la sección "Rendimiento"."""
     rtf, fps = medir_rtf(), medir_fps()
     return [
-        Resultado("Rendimiento", "tiempo real", OK if rtf >= RTF_MIN else FALLO,
+        Resultado("Rendimiento", "tiempo real", estado_umbral(rtf, RTF_MIN, estricto),
                   f"RTF={rtf:.1f} (mínimo {RTF_MIN})"),
-        Resultado("Rendimiento", "render EGL", OK if fps >= FPS_MIN else FALLO,
+        Resultado("Rendimiento", "render EGL", estado_umbral(fps, FPS_MIN, estricto),
                   f"FPS={fps:.1f} (mínimo {FPS_MIN})"),
     ]

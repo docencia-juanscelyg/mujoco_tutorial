@@ -11,6 +11,14 @@ def test_factor_tiempo_real():
     assert math.isinf(r.factor_tiempo_real(1.0, 0.0))
 
 
+def test_estado_umbral():
+    # Por encima del mínimo siempre OK; por debajo, FALLO salvo en modo CI (AVISO).
+    assert r.estado_umbral(61.0, 60.0) == r.OK
+    assert r.estado_umbral(59.0, 60.0) == r.FALLO
+    assert r.estado_umbral(59.0, 60.0, estricto=False) == r.AVISO
+    assert r.estado_umbral(60.0, 60.0, estricto=False) == r.OK
+
+
 @pytest.mark.solo_local
 def test_comprobar_rendimiento_devuelve_dos_filas():
     res = r.comprobar_rendimiento()

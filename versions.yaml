@@ -9,6 +9,9 @@ plataforma:
   ubuntu_codename: resolute
   ros_distro: rolling
   python: "3.14"
+  # Paquete ros2-testing-apt-source (configura el repositorio apt ros2-testing).
+  # Lo instala el CI (tools/ci/instalar_ros.sh); en local, la guía oficial de Rolling.
+  ros_apt_source: "1.3.0"
 
 ros_apt:
   # Paquetes deb (repositorio packages.ros.org/ros2-testing a fecha de congelación)

@@ -8,6 +8,7 @@ Uso:
     ros2 run tutorial_diag check --rapido              # sin arrancar la simulación ROS
     ros2 run tutorial_diag check --solo rendimiento    # solo una sección (repetible)
     ros2 run tutorial_diag check --salida informe.md
+    ros2 run tutorial_diag check --ci                  # CI: rendimiento bajo = AVISO
 
 Código de salida: 0 si no hay ningún FALLO, 1 en otro caso.
 """
@@ -45,13 +46,13 @@ def raiz_tutorial(ws: Path) -> Path:
     return Path(os.environ.get("TUTORIAL_REPO", ws / "src" / "mujoco_tutorial"))
 
 
-def rendimiento() -> list[Resultado]:
+def rendimiento(estricto: bool = True) -> list[Resultado]:
     # Import diferido: carga mujoco y Menagerie solo si se pide esta sección.
     from tutorial_diag.rendimiento import comprobar_rendimiento
-    return comprobar_rendimiento()
+    return comprobar_rendimiento(estricto)
 
 
-def ejecutar(secciones: list[str], ws: Path) -> list[Resultado]:
+def ejecutar(secciones: list[str], ws: Path, ci: bool = False) -> list[Resultado]:
     """Ejecuta las secciones pedidas y devuelve todos los resultados juntos."""
     from tutorial_versions import cargar
     v = cargar()
@@ -64,7 +65,7 @@ def ejecutar(secciones: list[str], ws: Path) -> list[Resultado]:
         "workspace": lambda: c.workspace(ws),
         "tests": lambda: c.tests_python(raiz_tutorial(ws)) + c.tests_colcon(ws),
         "ros": lambda: c.simulacion_headless(),
-        "rendimiento": rendimiento,
+        "rendimiento": lambda: rendimiento(estricto=not ci),
     }
     resultados = []
     for s in secciones:
@@ -81,12 +82,14 @@ def main(argv=None) -> int:
     parser.add_argument("--rapido", action="store_true", help="omitir la simulación ROS")
     parser.add_argument("--solo", choices=SECCIONES, action="append",
                         help="ejecutar solo esta sección (se puede repetir)")
+    parser.add_argument("--ci", action="store_true",
+                        help="integración continua: sin GPU, el rendimiento bajo es AVISO")
     parser.add_argument("--salida", type=Path, default=None, help="fichero del informe")
     args = parser.parse_args(argv)
 
     secciones = args.solo or [s for s in SECCIONES if not (args.rapido and s == "ros")]
     ws = ruta_ws()
-    resultados = ejecutar(secciones, ws)
+    resultados = ejecutar(secciones, ws, ci=args.ci)
 
     for r in resultados:
         print(f"[{r.estado:5}] {r.seccion:32} {r.nombre:28} {r.detalle}")

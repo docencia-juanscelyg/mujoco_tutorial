@@ -14,6 +14,9 @@ Antes de instalar nada de MuJoCo hay que saber si la máquina sirve. Este ejempl
   - **offscreen** (EGL): lo usan los tests headless y `MUJOCO_GL=egl`.
 - Cómo llamar a una librería C desde Python con `ctypes`, sin compilar nada.
 
+## Requisitos previos
+- Ubuntu 26.04 con el `python3` del sistema. Es el primer ejemplo: no necesita ROS, el venv ni nada de MuJoCo instalado, porque precisamente comprueba si la máquina está lista para ellos.
+
 ## Ejecutarlo
 ```bash
 cd ~/mujoco_tutorial/src/mujoco_tutorial/seccion_0_instalacion/ex_0_1_requisitos

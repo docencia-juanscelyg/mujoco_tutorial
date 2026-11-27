@@ -1,0 +1,158 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TUTORIAL_SOLO_HEADLESS: "1"
+  MUJOCO_GL: egl
+  __EGL_VENDOR_LIBRARY_FILENAMES: /usr/share/glvnd/egl_vendor.d/50_mesa.json
+  LIBGL_ALWAYS_SOFTWARE: "1"
+
+jobs:
+  documentacion:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Convenciones de README y código (tools/revisar_readmes.py)
+        run: python3 tools/revisar_readmes.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sintaxis de los diagramas Mermaid
+        run: |
+          npm install -g @mermaid-js/mermaid-cli@11.4.2
+          echo '{"args": ["--no-sandbox"]}' > "$RUNNER_TEMP/puppeteer.json"
+          mkdir -p "$RUNNER_TEMP/mermaid"
+          fallos=0
+          for f in $(grep -rl --include='*.md' '^```mermaid' .); do
+            salida="$RUNNER_TEMP/mermaid/$(echo "$f" | tr '/' '_')"
+            if mmdc -q -p "$RUNNER_TEMP/puppeteer.json" -i "$f" -o "$salida"; then
+              echo "ok      $f"
+            else
+              echo "::error file=$f::diagrama Mermaid con errores de sintaxis"
+              fallos=$((fallos + 1))
+            fi
+          done
+          exit "$fallos"
+
+  ejemplos-sin-ros:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: src/mujoco_tutorial
+
+      - name: ROS 2 Rolling por apt (solo mujoco_vendor)
+        run: bash src/mujoco_tutorial/tools/ci/instalar_ros.sh ros-rolling-mujoco-vendor
+
+      - name: Entorno virtual Python (crear_venv.sh, ejemplo 0.3)
+        run: bash src/mujoco_tutorial/seccion_0_instalacion/ex_0_3_entorno_python/tools/crear_venv.sh "$GITHUB_WORKSPACE"
+
+      - name: Tests de los ejemplos sin ROS
+        run: |
+          source .venv/bin/activate
+          python src/mujoco_tutorial/tools/tests_sin_ros.py
+
+  workspace:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 240
+    env:
+      TUTORIAL_WS: ${{ github.workspace }}
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 2G
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: src/mujoco_tutorial
+
+      - name: ROS 2 Rolling por apt
+        run: bash src/mujoco_tutorial/tools/ci/instalar_ros.sh ros-rolling-ros-base ccache
+
+      - name: Caché de compilación (ccache)
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-${{ hashFiles('src/mujoco_tutorial/versions.yaml') }}-${{ github.run_id }}
+          restore-keys: ccache-${{ hashFiles('src/mujoco_tutorial/versions.yaml') }}-
+
+      - name: Entorno virtual Python (crear_venv.sh, ejemplo 0.3)
+        run: bash src/mujoco_tutorial/seccion_0_instalacion/ex_0_3_entorno_python/tools/crear_venv.sh "$GITHUB_WORKSPACE"
+
+      - name: Dependencias desde fuente en src/Thirdparty (tools/clonar_terceros.py)
+        run: python3 src/mujoco_tutorial/tools/clonar_terceros.py --ws "$GITHUB_WORKSPACE"
+
+      - name: Dependencias de sistema (rosdep)
+        run: |
+          sudo rosdep init
+          rosdep update --rosdistro rolling
+          rosdep install --from-paths src --ignore-src -r -y --rosdistro rolling
+
+      - name: Sección 0 y mujoco_ros2_control desde fuente (ejemplo 0.5)
+        run: |
+          source src/mujoco_tutorial/tools/ci/entorno.sh
+          colcon build --base-paths src/mujoco_tutorial --packages-up-to ex_0_5_ros2_control_fuente
+          source install/setup.bash
+          ros2 run ex_0_5_ros2_control_fuente compilar_fuente
+
+      - name: Dependencias de terceros (Release, sin tests)
+        run: |
+          source src/mujoco_tutorial/tools/ci/entorno.sh
+          TUTORIAL=$(colcon list --base-paths src/mujoco_tutorial -n)
+          YA_COMPILADOS=$(colcon list --base-paths src/Thirdparty/mujoco_ros2_control -n)
+          colcon build --base-paths src --packages-up-to $TUTORIAL \
+            --packages-skip $TUTORIAL $YA_COMPILADOS \
+            --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+
+      - name: Compilar el tutorial
+        id: compilar
+        run: |
+          source src/mujoco_tutorial/tools/ci/entorno.sh
+          colcon build --base-paths src/mujoco_tutorial --cmake-args -DCMAKE_BUILD_TYPE=Release
+
+      - name: Tests del tutorial (colcon test)
+        id: tests
+        run: |
+          source src/mujoco_tutorial/tools/ci/entorno.sh
+          colcon test --base-paths src/mujoco_tutorial --executor sequential
+          colcon test-result --test-result-base build --verbose
+
+      - name: Diagnóstico (tutorial_diag check --ci)
+        if: ${{ !cancelled() && steps.compilar.outcome == 'success' }}
+        run: |
+          source src/mujoco_tutorial/tools/ci/entorno.sh
+          estado=0
+          ros2 run tutorial_diag check --ci --salida informe_diag.md || estado=$?
+          cat informe_diag.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$estado"
+
+      - name: Guardar informe y resultados de los tests
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-workspace
+          path: |
+            informe_diag.md
+            build/*/test_results/
+            log/latest_test/
+          if-no-files-found: ignore

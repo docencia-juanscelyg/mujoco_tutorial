@@ -30,8 +30,11 @@ colcon test --base-paths src/mujoco_tutorial   # opcional: tests de los paquetes
 ros2 run tutorial_diag check                             # ≈ 1 min
 ros2 run tutorial_diag check --rapido                    # sin arrancar la simulación ROS
 ros2 run tutorial_diag check --solo rendimiento          # una sola sección
+ros2 run tutorial_diag check --ci                        # integración continua (ver abajo)
 ```
 Genera `informe_diag_<equipo>_<fecha>.md` en la carpeta actual. El código de salida es `0` si no hay ningún `FALLO`.
+
+`--ci` es para el CI de GitHub Actions del tutorial: sus runners no tienen GPU y renderizan por software, así que un RTF o un FPS por debajo del mínimo se anota como `AVISO` en vez de `FALLO`. El resto de comprobaciones son igual de estrictas.
 
 ## Salida esperada
 Diagnóstico completo en un equipo preparado. El único `AVISO` es la segunda copia de MuJoCo (`libmujoco-dev`) instalada en el sistema:
@@ -80,7 +83,7 @@ ex_0_6_tutorial_diag/
 └── test/
     ├── conftest.py                  # marcador solo_local
     ├── test_unit_comprobaciones.py  # funciones puras e informe
-    ├── test_unit_rendimiento.py     # RTF (y medida real, solo_local)
+    ├── test_unit_rendimiento.py     # RTF, umbrales (y medida real, solo_local)
     ├── test_check_launch.py         # check --rapido genera todas las secciones
     └── test_rendimiento_launch.py   # check --solo rendimiento: RTF ≥ 10, FPS ≥ 60 (solo_local)
 ```
@@ -118,7 +121,8 @@ ex_0_6_tutorial_diag/
 | `_cargar_robot()` | Escena por defecto del Panda de Menagerie, en su keyframe 0 |
 | `medir_rtf(5.0)` | `mj_step` durante 5 s simulados, cronometrados con `time.perf_counter()` |
 | `medir_fps(2.0)` | `with mujoco.Renderer(m, 480, 640) as r:` y bucle `update_scene` + `render` durante 2 s de reloj |
-| `comprobar_rendimiento()` | Filas `tiempo real` (OK si RTF ≥ 10) y `render EGL` (OK si FPS ≥ 60) |
+| `estado_umbral(valor, minimo, estricto)` | `OK` si `valor ≥ minimo`; si no, `FALLO`, o `AVISO` con `estricto=False` (modo `--ci`) |
+| `comprobar_rendimiento(estricto)` | Filas `tiempo real` (OK si RTF ≥ 10) y `render EGL` (OK si FPS ≥ 60) |
 
 ### `tutorial_diag/informe.py`
 - `resumen(resultados)`: cuenta los resultados por estado.
@@ -132,7 +136,7 @@ ex_0_6_tutorial_diag/
 | `ruta_ws()` | `TUTORIAL_WS` o `get_package_prefix("tutorial_diag")/../..` |
 | `raiz_tutorial(ws)` | `TUTORIAL_REPO` o `<ws>/src/mujoco_tutorial`, donde están los ejemplos sin colcon |
 | `ejecutar(secciones, ws)` | Tabla `nombre → lambda`. Cada sección va en un `try`: si lanza una excepción, se anota como `error interno` y se sigue |
-| `main()` | Opciones `--rapido`, `--solo` (repetible) y `--salida`. Imprime la tabla, escribe el informe y devuelve 0 o 1 |
+| `main()` | Opciones `--rapido`, `--solo` (repetible), `--ci` y `--salida`. Imprime la tabla, escribe el informe y devuelve 0 o 1 |
 
 ### `test/conftest.py`
 Registra el marcador `solo_local`. Si `TUTORIAL_SOLO_HEADLESS=1`, `pytest_collection_modifyitems` añade `skip` a los tests marcados, por ejemplo en una máquina de integración continua sin GPU.
@@ -167,7 +171,7 @@ TUTORIAL_SOLO_HEADLESS=1 colcon test --packages-select tutorial_diag   # sin GPU
 | Test | Qué verifica |
 |---|---|
 | `test_unit_comprobaciones.py` | `version_apt_coincide`, `resumen_test_result`, `resumen_pytest`; el informe tiene sus secciones, el veredicto correcto y los `|` escapados |
-| `test_unit_rendimiento.py` | `factor_tiempo_real`. *Solo local*: `comprobar_rendimiento` devuelve las dos filas `RTF=` y `FPS=` |
+| `test_unit_rendimiento.py` | `factor_tiempo_real` y `estado_umbral` (59 FPS con mínimo 60 → `FALLO`, o `AVISO` en modo CI). *Solo local*: `comprobar_rendimiento` devuelve las dos filas `RTF=` y `FPS=` |
 | `test_check_launch.py` | `check --rapido` termina, el informe tiene todas las secciones y ninguna `error interno`. No exige verde: eso depende de la máquina |
 | `test_rendimiento_launch.py` | *Solo local*: `check --solo rendimiento` da RTF ≥ 10 y FPS ≥ 60 en `OK` |
 
