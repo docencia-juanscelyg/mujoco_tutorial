@@ -8,6 +8,8 @@ Qué hace:
          OK tests=<N> fallos=0                       → código 0
          FALLO tests=<N> fallos=<F> errores=<E>      → código 1
      N = 0 también es FALLO: significa que no se ejecutó ningún test.
+  4. Si hay fallos, dice qué ficheros de resultados los tienen y muestra el
+     detalle (``colcon test-result --verbose``) de esos paquetes.
 
 Uso (con ROS, el venv y el workspace cargados):
     ros2 run ex_0_5_ros2_control_fuente tests_fuente                 # 2-3 min
@@ -57,6 +59,19 @@ def parsear_resumen(texto: str) -> dict[str, int]:
     return dict(zip(("tests", "errors", "failures", "skipped"), map(int, m.groups())))
 
 
+def ficheros_con_fallos(texto: str) -> list[str]:
+    """Líneas de ``colcon test-result`` de ficheros con errores o fallos (sin el Summary).
+
+    Ejemplo: ``build/p/test_results/p/test_x.gtest.xml: 5 tests, 1 error, 0 failures, …``
+    """
+    res = []
+    for linea in texto.splitlines():
+        m = re.search(r": \d+ tests?, (\d+) errors?, (\d+) failures?", linea)
+        if m and not linea.startswith("Summary:") and (int(m.group(1)) or int(m.group(2))):
+            res.append(linea.strip())
+    return res
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Tests de mujoco_ros2_control desde fuente")
     parser.add_argument("--sin-ejecutar", action="store_true",
@@ -83,6 +98,13 @@ def main(argv=None) -> int:
         print(f"OK tests={n} fallos=0")
         return 0
     print(f"FALLO tests={n} fallos={f} errores={e}")
+    con_fallos = ficheros_con_fallos(texto)
+    for linea in con_fallos:
+        print(f"  {linea}")
+    # Detalle (mensaje de cada test fallido) de los paquetes afectados.
+    for b in bases:
+        if any(linea.startswith(f"{b}/") for linea in con_fallos):
+            print(colcon(ws, "test-result", "--test-result-base", b, "--verbose").stdout)
     return 1
 
 
