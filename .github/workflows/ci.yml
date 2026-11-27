@@ -155,7 +155,8 @@ jobs:
         id: tests
         run: |
           source src/mujoco_tutorial/tools/ci/entorno.sh
-          colcon test --base-paths src/mujoco_tutorial --executor sequential
+          colcon test --base-paths src/mujoco_tutorial --executor sequential \
+            --packages-skip ex_5_1_moveit_pick_place ex_5_2_moveit_servo
           colcon test-result --test-result-base build --verbose
 
       - name: Diagnóstico (tutorial_diag check --ci)

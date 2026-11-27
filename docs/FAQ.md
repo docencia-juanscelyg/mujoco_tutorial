@@ -177,3 +177,9 @@ python -c "import mujoco; print(mujoco.__version__)"   # dentro del venv, debe d
 - **Síntoma**: `navegar_waypoints` envía los waypoints y repite `estado=SENT_GOAL restante=0.00 m` hasta agotar el tiempo; el robot no se mueve.
 - **Causa**: el RMW. Sin `RMW_IMPLEMENTATION`, Rolling usa Fast DDS, y con él las respuestas del GoalManager de EasyNav por `/easynav_control` llegan con más de 10 s de retraso o se pierden. El tutorial se ha validado con Cyclone DDS.
 - **Solución**: `sudo apt install ros-rolling-rmw-cyclonedds-cpp` y `export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp` en `~/.bashrc` ([instalación](instalacion.md), paso 1). `ros2 run tutorial_diag check` lo comprueba (fila «RMW»).
+
+### 43. MoveIt: `move_group` o `servo_node` abortan al arrancar con `Assertion ... & (31)) == 0` de Eigen (ejemplos 5.1 y 5.2)
+- **Síntoma**: el proceso muere con código −6 nada más cargar el modelo. La traza pasa por `CollisionEnvFCL::CollisionEnvFCL` y termina en `libfcl.so.0.7.0` con la aserción de alineación de Eigen (`plain_array<double, 16, 0, 32>`).
+- **Causa**: un fallo de la `libfcl` de Ubuntu con MoveIt al crear el detector de colisiones FCL, antes de que intervenga el DDS. Aparece en los runners de GitHub Actions (Ubuntu 26.04, x86-64 de AWS) con las mismas versiones de libfcl (0.7.0-3ubuntu1), MoveIt (2.15.3) y Eigen (3.4.0) que el equipo del autor, donde no ocurre. No depende del entorno ni del RMW.
+- **Solución**: no la hay desde el tutorial; cambiar a Bullet no sirve porque `PlanningScene` crea antes el detector FCL. El CI compila 5.1 y 5.2 pero no ejecuta sus tests (`--packages-skip`); se validan en local. Si te pasa en tu equipo, avisa con la traza completa.
+
