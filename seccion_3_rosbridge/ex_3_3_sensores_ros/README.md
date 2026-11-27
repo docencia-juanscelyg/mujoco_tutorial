@@ -1,4 +1,4 @@
-[← Volver a la Sección 3 – Rosbridge propio](../README.md)
+[← Volver a la Sección 3 – ROSbridge propio](../README.md)
 
 # Ejemplo 3.3 – Sensores en ROS 2: Imu, Image y LaserScan
 

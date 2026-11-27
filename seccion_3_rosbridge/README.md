@@ -1,8 +1,8 @@
 [← Volver al índice del tutorial](../README.md)
 
-# Sección 3 – Rosbridge propio
+# Sección 3 – ROSbridge propio
 
-Antes de usar `mujoco_ros2_control` (sección 4) conviene construir el rosbridge a mano: un nodo que simula a paso fijo y publica `/clock`, el estado de las joints, TF y los sensores en mensajes estándar, y que acepta mandos y servicios. Así queda claro qué hace cualquier integración MuJoCo–ROS por dentro.
+Antes de usar `mujoco_ros2_control` (sección 4) conviene construir el ROSbridge a mano: un nodo que simula a paso fijo y publica `/clock`, el estado de las joints, TF y los sensores en mensajes estándar, y que acepta mandos y servicios. Así queda claro qué hace cualquier integración MuJoCo–ROS por dentro.
 
 | Ej. | Carpeta | Tipo | Qué muestra |
 |---|---|---|---|

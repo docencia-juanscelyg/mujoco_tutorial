@@ -1,4 +1,4 @@
-[← Volver a la Sección 3 – Rosbridge propio](../README.md)
+[← Volver a la Sección 3 – ROSbridge propio](../README.md)
 
 # Ejemplo 3.2 – joint_states, TF y RViz sincronizados con la física
 

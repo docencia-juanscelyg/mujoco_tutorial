@@ -10,7 +10,7 @@ Casi todos los robots ROS tienen un URDF, pero MuJoCo necesita MJCF. Este ejempl
 3. Simularlo con `ros2_control_node`, `joint_state_broadcaster` y `joint_trajectory_controller`.
 4. Enviarle una trayectoria por acción.
 
-Es lo mismo que el rosbridge propio de la sección 3, pero con la pila estándar de ros2_control.
+Es lo mismo que el ROSbridge propio de la sección 3, pero con la pila estándar de ros2_control.
 
 ## Qué aprenderás
 - Qué necesita un URDF para simularse: `<inertial>`, `<collision>` y el bloque `<ros2_control>` con el plugin `MujocoSystemInterface`.

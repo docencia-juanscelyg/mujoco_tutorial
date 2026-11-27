@@ -1,10 +1,10 @@
-[← Volver a la Sección 3 – Rosbridge propio](../README.md)
+[← Volver a la Sección 3 – ROSbridge propio](../README.md)
 
 # Ejemplo 3.1 – Nodo simulador: /clock y paso fijo
 
 > **Tipo de ejemplo:** paquete colcon `ament_cmake` (C++) con un nodo ROS 2.
 
-Primer paso del rosbridge propio: un nodo que simula el brazo con MuJoCo a **paso fijo de 1 ms** y lo conecta con ROS. Publica el tiempo de simulación en `/clock`, el estado en `/joint_states` a 100 Hz de tiempo simulado, y acepta mandos de posición por `/comandos`.
+Primer paso del ROSbridge propio: un nodo que simula el brazo con MuJoCo a **paso fijo de 1 ms** y lo conecta con ROS. Publica el tiempo de simulación en `/clock`, el estado en `/joint_states` a 100 Hz de tiempo simulado, y acepta mandos de posición por `/comandos`.
 
 La física es **determinista**: no depende del reloj de pared ni del ritmo de ROS. El nodo puede ir a tiempo real, más rápido o lo más rápido posible, y los resultados son los mismos.
 
