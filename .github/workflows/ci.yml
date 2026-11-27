@@ -89,12 +89,17 @@ jobs:
       - name: ROS 2 Rolling por apt
         run: bash src/mujoco_tutorial/tools/ci/instalar_ros.sh ros-rolling-ros-base ccache
 
-      - name: Caché de compilación (ccache)
-        uses: actions/cache@v4
+      - name: Restaurar la caché de compilación (ccache)
+        uses: actions/cache/restore@v4
         with:
           path: .ccache
           key: ccache-${{ hashFiles('src/mujoco_tutorial/versions.yaml') }}-${{ github.run_id }}
-          restore-keys: ccache-${{ hashFiles('src/mujoco_tutorial/versions.yaml') }}-
+          restore-keys: |
+            ccache-${{ hashFiles('src/mujoco_tutorial/versions.yaml') }}-
+            ccache-
+
+      - name: Poner a cero las estadísticas de ccache
+        run: ccache --zero-stats
 
       - name: Entorno virtual Python (crear_venv.sh, ejemplo 0.3)
         run: bash src/mujoco_tutorial/seccion_0_instalacion/ex_0_3_entorno_python/tools/crear_venv.sh "$GITHUB_WORKSPACE"
@@ -124,11 +129,27 @@ jobs:
             --packages-skip $TUTORIAL $YA_COMPILADOS \
             --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 
+      - name: Tests de mujoco_ros2_control desde fuente (tests_fuente, ejemplo 0.5)
+        run: |
+          source src/mujoco_tutorial/tools/ci/entorno.sh
+          ros2 run ex_0_5_ros2_control_fuente tests_fuente
+
       - name: Compilar el tutorial
         id: compilar
         run: |
           source src/mujoco_tutorial/tools/ci/entorno.sh
           colcon build --base-paths src/mujoco_tutorial --cmake-args -DCMAKE_BUILD_TYPE=Release
+
+      - name: Estadísticas de ccache
+        if: ${{ !cancelled() }}
+        run: ccache --show-stats
+
+      - name: Guardar la caché de compilación (ccache)
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ccache-${{ hashFiles('src/mujoco_tutorial/versions.yaml') }}-${{ github.run_id }}
 
       - name: Tests del tutorial (colcon test)
         id: tests
