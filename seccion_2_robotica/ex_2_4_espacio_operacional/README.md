@@ -1,3 +1,5 @@
+[← Volver a la Sección 2 – Robótica con MuJoCo (sin ROS)](../README.md)
+
 # Ejemplo 2.4 – Control en espacio operacional: empujar una pared [opcional]
 
 > **Tipo de ejemplo:** Python **sin ROS**. Solo necesita el venv; ni colcon ni `source` de ROS.
@@ -81,13 +83,21 @@ ex_2_4_espacio_operacional/
 **¿Por qué el término Λ·[−Dx·ẋ, a_z] y no Λ_zz·a_z solo?** Λ no es diagonal: mover el efector en Z también exige fuerza en X. Usar Λ completa reparte bien el esfuerzo. La fuerza deseada en X se suma **fuera** de Λ, porque ya es una fuerza.
 
 ## Cómo funciona por dentro
-```
-            ┌──────────── espacio de la tarea ───────────┐
- z*, ż*, z̈* ─► a_z = z̈* + Kp e + Kd ė ──┐                 │
-                                      Λ·[−Dx ẋ, a_z]  +  [F* + Ki∫e_F, 0] ─► F
- F* = 10 N ──► e_F = F* − F_touch ──────┘                 │
-            └───────────────────────────────────────────┘
- F ─► τ = Jᵀ F + qfrc_bias − qfrc_passive ─► motores ─► MuJoCo ─► touch, q, q̇
+```mermaid
+flowchart LR
+    subgraph TAREA["Espacio de la tarea"]
+        REFZ["z*, ż*, z̈*"] --> AZ["a_z = z̈* + Kp e + Kd ė"]
+        FREF["F* = 10 N"] --> EF["e_F = F* − F_touch"]
+        AZ --> LAM["Λ·[−Dx ẋ, a_z]"]
+        EF --> FF["[F* + Ki∫e_F, 0]"]
+        LAM --> SUMF(("+"))
+        FF --> SUMF
+    end
+    SUMF -->|"F"| TAU["τ = Jᵀ F + qfrc_bias − qfrc_passive"]
+    TAU --> MOT["motores"]
+    MOT --> MJ["MuJoCo"]
+    MJ -->|"touch"| EF
+    MJ -->|"q, q̇"| AZ
 ```
 **Stick-slip.** Con fricción de Coulomb, la fuerza tangencial que hace falta para deslizar depende de la normal (μ·N). Cuando el seguimiento en Z frena la punta, esta se queda pegada, la fuerza tangencial se acumula, se suelta de golpe y la normal salta. Compensar μ·N en la dirección del movimiento arregla la posición, pero eliminar la vibración de la fuerza requiere más: menos ganancia, filtrado del sensor o control de impedancia.
 

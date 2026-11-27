@@ -1,3 +1,5 @@
+[← Volver a la Sección 2 – Robótica con MuJoCo (sin ROS)](../README.md)
+
 # Ejemplo 2.3 – Control articular: PD, gravedad y par calculado
 
 > **Tipo de ejemplo:** paquete colcon `ament_cmake` (C++).
@@ -92,18 +94,28 @@ Ejecuta los tres controladores ante el mismo escalón e imprime la tabla. Con `-
 ## Cómo funciona por dentro
 
 ### Por qué el par calculado desacopla
-```
-τ = M(q)·q̈* + c + g      ──►   M q̈ + c + g = M q̈* + c + g   ──►   q̈ = q̈* = Kp·e − Kd·q̇
-                                                                  ë + Kd ė + Kp e = 0  (cada joint)
+```mermaid
+flowchart LR
+    REF["q*"] --> ERR["e = q* − q"]
+    ERR --> PD["q̈* = Kp·e − Kd·q̇"]
+    PD --> TAU["τ = M(q)·q̈* + c + g<br>(+ qfrc_passive)"]
+    TAU --> ROB["Robot: M q̈ + c + g = τ"]
+    ROB -->|"q, q̇"| ERR
+    ROB -.-> RES["q̈ = q̈*<br>ë + Kd ė + Kp e = 0<br>(cada joint, desacoplada)"]
 ```
 Si el modelo es exacto, el robot «desaparece» y queda un doble integrador por articulación. Por eso el ejemplo compensa también `qfrc_passive` (amortiguamiento de las joints) y calcula M y el bias en el estado **actual**.
 
 ### `mj_step` frente a `mj_step1` + `mj_step2`
-```
-mj_step:   [posición/velocidad → M, bias, pasivas] → [fuerzas con ctrl] → integrar
-mj_step1:  [posición/velocidad → M, bias, pasivas]                         ← estado actual
-   tu control lee M, bias... y escribe ctrl
-mj_step2:                                           [fuerzas con ctrl] → integrar
+```mermaid
+sequenceDiagram
+    participant C as Tu control
+    participant M as MuJoCo
+    Note over M: mj_step equivale a mj_step1 + mj_step2
+    C->>M: mj_step1(m, d)
+    M-->>C: M, qfrc_bias, qfrc_passive del estado actual
+    C->>M: escribe ctrl
+    C->>M: mj_step2(m, d)
+    Note over M: fuerzas con ctrl y luego integrar
 ```
 Con un solo `mj_step`, el controlador usaría el `qfrc_bias` del paso anterior. Con esta división, el par calculado pasa de establecerse en 0.620 / 0.741 s a hacerlo en 0.585 / 0.584 s. La documentación de MuJoCo indica que esta división no admite el integrador RK4.
 

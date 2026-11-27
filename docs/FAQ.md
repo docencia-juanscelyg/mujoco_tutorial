@@ -1,3 +1,5 @@
+[← Volver al índice del tutorial](../README.md)
+
 # FAQ – Problemas de instalación y compilación
 
 Cada entrada: **síntoma → causa → solución**. Añadir una entrada por cada problema nuevo que aparezca.

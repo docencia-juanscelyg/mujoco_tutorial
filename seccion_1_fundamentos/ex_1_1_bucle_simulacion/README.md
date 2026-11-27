@@ -1,3 +1,5 @@
+[← Volver a la Sección 1 – Fundamentos de MuJoCo](../README.md)
+
 # Ejemplo 1.1 – Bucle de simulación: el periodo del péndulo
 
 > **Tipo de ejemplo:** doble.
@@ -161,13 +163,21 @@ Novedades respecto a la plantilla del 0.4:
 | `<depend>libglfw3-dev</depend>` | Clave de rosdep: `rosdep install` instala GLFW |
 
 ## Cómo funciona por dentro: rápido o en tiempo real
-```
-  lo más rápido posible                  tiempo real (visor)
-  ─────────────────────                  ──────────────────────────────────
-  for i in range(N):                     cada fotograma (~1/60 s):
-      mj_step(m, d)                          17 × mj_step(m, d)   → +17 ms simulados
-                                             visor.sync()         → dibuja
-  20 s simulados en ~0.1 s de reloj          dormir hasta reloj ≈ datos.time
+```mermaid
+flowchart LR
+    subgraph RAP["Lo más rápido posible"]
+        direction TB
+        R1["for i in range(N)"] --> R2["mj_step(m, d)"]
+        R2 --> R1
+        R2 --> R3["20 s simulados<br>en ~0.1 s de reloj"]
+    end
+    subgraph TR["Tiempo real (visor)"]
+        direction TB
+        T1["cada fotograma (~1/60 s)"] --> T2["17 × mj_step(m, d)<br>+17 ms simulados"]
+        T2 --> T3["visor.sync(): dibuja"]
+        T3 --> T4["dormir hasta<br>reloj ≈ datos.time"]
+        T4 --> T1
+    end
 ```
 `mj_step` no sabe nada del reloj: avanza `timestep` segundos simulados por llamada. Para medir algo (este ejemplo, los tests) conviene simular lo más rápido posible. Para verlo hay que frenar el bucle. Lo mismo ocurrirá en la sección 3 con `/clock`: el tiempo de simulación y el de pared son cosas distintas.
 

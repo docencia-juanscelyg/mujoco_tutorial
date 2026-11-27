@@ -1,3 +1,5 @@
+[← Volver a la Sección 5 – Ecosistema ROS sobre MuJoCo](../README.md)
+
 # Ejemplo 5.2 – MoveIt Servo: teleoperación sin colisionar
 
 > **Tipo de ejemplo:** paquete colcon `ament_python`. Reutiliza el robot, el MJCF y los controladores del [5.1](../ex_5_1_moveit_pick_place/). MoveIt Servo está compilado desde fuente en `src/Thirdparty`.
@@ -130,13 +132,18 @@ La fase *adelante* aleja la mano de la base. Desde `ready`, a x = 0.31 m, bajar 
 | `teleoperar` | A los 6 s, si `teleoperar:=true` |
 
 ## Cómo funciona por dentro
-```
- twist (m/s) ──► servo_node ──────────────────────────────────────────► JointTrajectory ──► JTC ──► MuJoCo
-                 │ Δq = J⁺(q) · v · dt                                    (100 Hz, topic)
-                 │ × escala_singularidad(cond(J))   17 → 30: 1 → 0
-                 │ × escala_colisión(d)             d < 3 cm: e^{k(d − 0.03)}, 0.001 en d = 0
-                 │ límites articulares (margen 0.12 rad) → parada
-                 └ filtro de aceleración
+```mermaid
+flowchart LR
+    TW["twist (m/s)"] --> IK
+    subgraph SN["servo_node"]
+        direction TB
+        IK["Δq = J⁺(q) · v · dt"] --> SG["× escala_singularidad(cond(J))<br>de 1 a 0 entre 17 y 30"]
+        SG --> CL["× escala_colisión(d)<br>e^(k(d − 0.03)) por debajo de 3 cm<br>0.001 en d = 0"]
+        CL --> LIM["límites articulares<br>(margen 0.12 rad): parada"]
+        LIM --> FA["filtro de aceleración"]
+    end
+    FA -->|"JointTrajectory (100 Hz, topic)"| JTC["JTC"]
+    JTC --> MJ["MuJoCo"]
 ```
 - **Sin `move_group`.** Servo carga el modelo del robot y tiene su propio `PlanningSceneMonitor`: estado desde `/joint_states` y objetos desde `/collision_object`. No planifica: integra velocidades.
 - **La escala de colisión no mira la dirección.** `CollisionMonitor` calcula la distancia mínima del robot a la escena y multiplica **todo** el mando por e^{k(d − umbral)}. Pegado a la mesa, alejarse también va al 0.1 %: la fase *subir* no sube.

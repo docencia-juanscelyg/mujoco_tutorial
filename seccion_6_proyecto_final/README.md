@@ -1,3 +1,5 @@
+[← Volver al índice del tutorial](../README.md)
+
 # Sección 6 – Proyecto final
 
 Un ejemplo integrador que reúne lo visto en el tutorial en un robot más exigente.

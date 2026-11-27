@@ -1,3 +1,5 @@
+[← Volver al índice del tutorial](../README.md)
+
 # Sección 4 – ros2_control a fondo
 
 `mujoco_ros2_control` convierte MuJoCo en el *hardware* de ros2_control: los mismos controladores y la misma configuración que en el robot real. Esta sección recorre el flujo completo:

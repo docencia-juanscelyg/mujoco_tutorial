@@ -1,3 +1,5 @@
+[← Volver a la Sección 4 – ros2_control a fondo](../README.md)
+
 # Ejemplo 4.1 – De URDF a MJCF con mujoco_ros2_control
 
 > **Tipo de ejemplo:** paquete colcon `ament_cmake` sin C++: descripción, MJCF, configuración, launch y scripts. Usa `mujoco_ros2_control` compilado desde fuente en el [ejemplo 0.5](../../seccion_0_instalacion/ex_0_5_ros2_control_fuente/).
@@ -124,15 +126,21 @@ Añade un *site* por link y copia las entradas. `escena.xml` lo incluye (`<inclu
 3. Copia `mujoco_description_formatted.xml` con una cabecera «GENERADO».
 
 ## Cómo funciona por dentro
-```
- brazo.urdf.xacro ──xacro──► URDF ──(generar_mjcf.sh)──► brazo_generado.xml ◄── entradas_mujoco.xml
-        │                                                    │
-        │ /robot_description                                 │ <include> en escena.xml
-        ▼                                                    ▼
- ros2_control_node ── MujocoSystemInterface ── mj_step ── escena.xml
-        │  read: qpos, qvel, fuerza    write: ctrl de los <position>
-        ├── joint_state_broadcaster ──► /joint_states
-        └── controlador_trayectoria ◄── acción FollowJointTrajectory
+```mermaid
+flowchart LR
+    X["brazo.urdf.xacro"] -->|"xacro"| U["URDF"]
+    U -->|"generar_mjcf.sh"| G["brazo_generado.xml"]
+    EN["entradas_mujoco.xml"] --> G
+    G -->|"include"| ESC["escena.xml (MuJoCo)"]
+    U -->|"/robot_description"| N
+    subgraph N["ros2_control_node"]
+        CT["controlador_trayectoria"] -->|"write: ctrl de los position"| HW["MujocoSystemInterface"]
+        HW -->|"read: qpos, qvel, fuerza"| JSB["joint_state_broadcaster"]
+        HW -->|"read"| CT
+    end
+    HW -->|"mj_step"| ESC
+    ACC["acción FollowJointTrajectory"] --> CT
+    JSB --> JS["/joint_states"]
 ```
 **kp y gravedad.** Con kp = 400 el brazo se quedaba a 0.03 rad del objetivo: el servo de posición no compensa la gravedad, y el error estacionario ≈ par de gravedad / kp ≈ 13.7/400. Con kp = 3000 queda en 0.004 rad. En el 4.3 se resuelve de otra forma: controlando en esfuerzo.
 

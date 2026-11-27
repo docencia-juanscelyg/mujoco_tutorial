@@ -1,3 +1,5 @@
+[← Volver al índice del tutorial](../README.md)
+
 # Sección 5 – Ecosistema ROS sobre MuJoCo
 
 Con MuJoCo como simulador funcionan las mismas herramientas de ROS 2 que en el robot real:

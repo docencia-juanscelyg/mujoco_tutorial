@@ -1,3 +1,5 @@
+[← Volver a la Sección 0 – Instalación](../README.md)
+
 # Ejemplo 0.2 – Paquetes apt: mujoco_vendor y mujoco_ros2_control
 
 > **Tipo de ejemplo:** paquete colcon `ament_python` que usa ROS 2.
@@ -137,16 +139,24 @@ El mando **se repite en cada vuelta** a propósito. Si el nodo arranca antes de 
 - `resource/ex_0_2_paquetes_apt`: fichero vacío que registra el paquete en el índice de ament.
 
 ## Cómo funciona por dentro
-```
-        ros2_control_node  (proceso de mujoco_ros2_control)
- ┌──────────────────────────────────────────────────────────┐
- │  MujocoSystemInterface  ── mj_step ──►  MuJoCo (física)  │
- │        ▲ mandos      │ estados                           │
- │  controller_manager                                      │
- │   ├─ position_controller      ◄── /position_controller/commands
- │   └─ joint_state_broadcaster  ──► /joint_states (50 Hz)  │
- └──────────────────────────────────────────────────────────┘
-           /clock ──► use_sim_time en todos los nodos
+```mermaid
+flowchart LR
+    CMD["/position_controller/commands"] --> PC
+    subgraph NODO["ros2_control_node (proceso de mujoco_ros2_control)"]
+        CM["controller_manager"]
+        PC["position_controller"]
+        JSB["joint_state_broadcaster"]
+        HW["MujocoSystemInterface"]
+        MJ["MuJoCo (física)"]
+        CM --- PC
+        CM --- JSB
+        PC -->|"mandos"| HW
+        HW -->|"mj_step"| MJ
+        HW -->|"estados"| JSB
+    end
+    JSB --> JS["/joint_states (50 Hz)"]
+    MJ --> CLK["/clock"]
+    CLK --> UST["use_sim_time en todos los nodos"]
 ```
 - Las demos publican `/clock` y activan `use_sim_time`. Por eso `header.stamp` es tiempo de simulación: aunque el PC vaya lento, los mensajes salen cada 0.02 s **simulados**.
 - En `headless`, `mujoco_ros2_control` no crea la ventana, pero sigue simulando a la misma velocidad.

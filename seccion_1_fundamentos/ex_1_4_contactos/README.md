@@ -1,3 +1,5 @@
+[← Volver a la Sección 1 – Fundamentos de MuJoCo](../README.md)
+
 # Ejemplo 1.4 – Contactos, fricción e integradores [opcional]
 
 > **Tipo de ejemplo:** Python **sin ROS**. Solo necesita el venv; ni colcon ni `source` de ROS.
@@ -126,6 +128,15 @@ ex_1_4_contactos/
 ### Contacto blando
 MuJoCo no impone contactos rígidos. Resuelve un problema de optimización en el que cada contacto se comporta como un muelle-amortiguador muy rígido (`solref`, `solimp`). Esto lo hace robusto y diferenciable, pero permite pequeñas penetraciones y que la fricción ceda un poco: el **reptado**.
 
+```mermaid
+flowchart LR
+    P["Penetración y velocidad<br>en cada contacto"] --> MS["Muelle-amortiguador rígido<br>solref, solimp"]
+    CONO["Cono de fricción<br>pyramidal o elliptic, impratio"] --> OPT
+    MS --> OPT["Optimización convexa<br>con todos los contactos a la vez"]
+    OPT --> F["Fuerzas de contacto"]
+    F --> EF["Efectos: pequeña penetración<br>y reptado de la fricción"]
+```
+
 | Parámetro | Efecto |
 |---|---|
 | `cone="pyramidal"` (por defecto) | Aproxima el cono de Coulomb con una pirámide: más barato, menos exacto |
@@ -133,6 +144,18 @@ MuJoCo no impone contactos rígidos. Resuelve un problema de optimización en el
 | `impratio` | Cociente entre la impedancia de fricción y la normal. Subirlo (p. ej. a 10) reduce el reptado; suele combinarse con el cono elíptico |
 
 ### Integradores
+
+```mermaid
+flowchart TD
+    Q{"¿Fuerzas rígidas que<br>dependen de la velocidad?"}
+    Q -->|"no"| Q2{"¿Hay contactos?"}
+    Q2 -->|"no: máxima precisión"| RK4["RK4"]
+    Q2 -->|"sí"| EU["Euler (por defecto)"]
+    Q -->|"solo el damping de las joints"| EU
+    Q -->|"actuadores con kv, servos rígidos"| IF["implicitfast"]
+    IF -->|"giros rápidos (Coriolis)"| IM["implicit"]
+```
+
 | Integrador | Qué hace | Bueno para |
 |---|---|---|
 | `Euler` | Euler semi-implícito, con el amortiguamiento **de las joints** implícito | Por defecto, rápido |

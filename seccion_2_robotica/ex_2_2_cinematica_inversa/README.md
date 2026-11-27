@@ -1,3 +1,5 @@
+[← Volver a la Sección 2 – Robótica con MuJoCo (sin ROS)](../README.md)
+
 # Ejemplo 2.2 – Cinemática inversa: seguir un círculo
 
 > **Tipo de ejemplo:** doble.
@@ -111,11 +113,17 @@ Lleva el brazo al inicio del círculo (50 iteraciones) y lo recorre dos veces a 
 Dependen de `ex_2_1_jacobianos`: `find_package(ex_2_1_jacobianos)` y `ex_2_1_jacobianos::ex_2_1_jacobianos_lib` aportan el modelo y los jacobianos. Así se encadenan ejemplos sin duplicar código.
 
 ## Cómo funciona por dentro: pseudoinversa frente a DLS
-```
-  error e (m) ──► Δq = Jᵀ (J Jᵀ + λ² I)⁻¹ e ──► q ← q + Δq ──► repetir
-                        │
-      valores singulares σᵢ de J:  pseudoinversa → 1/σᵢ    (∞ si σᵢ → 0)
-                                   DLS          → σᵢ/(σᵢ² + λ²)  (≤ 1/2λ)
+```mermaid
+flowchart LR
+    E["error e (m)"] --> DQ["Δq = Jᵀ (J Jᵀ + λ² I)⁻¹ e"]
+    DQ --> U["q ← q + Δq"]
+    U --> FK["FK: nuevo error"]
+    FK -->|"repetir"| E
+    DQ -.-> SV
+    subgraph SV["Ganancia por valor singular σᵢ de J"]
+        PI["pseudoinversa: 1/σᵢ<br>(∞ si σᵢ → 0)"]
+        DLS["DLS: σᵢ/(σᵢ² + λ²)<br>(≤ 1/2λ)"]
+    end
 ```
 DLS sacrifica exactitud cerca de la singularidad a cambio de pasos acotados. mink resuelve un problema parecido (mínimos cuadrados con amortiguamiento `lm_damping`), pero como QP: puede añadir límites articulares y de velocidad como restricciones duras.
 

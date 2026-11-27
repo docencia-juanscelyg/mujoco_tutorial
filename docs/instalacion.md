@@ -1,3 +1,5 @@
+[← Volver al índice del tutorial](../README.md)
+
 # Guía de instalación
 
 Plataforma única soportada: **Ubuntu 26.04 nativo + ROS 2 Rolling por apt**. Las versiones exactas están en [../versions.yaml](../versions.yaml). Cada paso corresponde a un ejemplo de la sección 0, cuyo README explica en detalle qué se instala y por qué. Al final, `ros2 run tutorial_diag check` lo verifica todo.

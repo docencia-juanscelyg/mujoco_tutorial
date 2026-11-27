@@ -1,3 +1,5 @@
+[← Volver al índice del tutorial](../README.md)
+
 # Sección 1 – Fundamentos de MuJoCo
 
 Las piezas básicas de cualquier simulación con MuJoCo, todavía sin ROS: el bucle de simulación, el formato MJCF, actuadores y sensores, contactos e integradores, y la edición de modelos desde código. Cada ejemplo valida lo que hace con un número: frente a la teoría, frente a una fórmula o con un error RMS.

@@ -1,3 +1,5 @@
+[← Volver a la Sección 4 – ros2_control a fondo](../README.md)
+
 # Ejemplo 4.4 – Plugin propio de mujoco_ros2_control: sensor F/T de muñeca [opcional]
 
 > **Tipo de ejemplo:** paquete colcon `ament_cmake` con un **plugin** C++ para `mujoco_ros2_control_plugins`. Usa el robot, los controladores y el PID del [ejemplo 4.2](../ex_4_2_interfaces_mando/).
@@ -98,12 +100,22 @@ URDF del 4.2 con `mujoco_model:=` apuntando a la escena de este ejemplo, los con
 Para tres posturas: manda la posición y espera 4 s. Lee `/fuerza_muneca` y calcula con MuJoCo, en la postura medida, F = (0, 0, m·g) y τ = (p_cdm − p_site) × F. Código 0 si el error es < 1 % en todas.
 
 ## Cómo funciona por dentro
-```
- mujoco_ros2_control (hardware)
-   ├── hilo de física:  mj_step … (pre_step de los plugins)
-   └── hilo de control: read() ─► update_read de cada plugin ─► controladores ─► write() ─► update_write
-                                    │
-                                    └─ SensorFuerzaMuneca: sensordata[_force/_torque] ─(site_xmat)─► /fuerza_muneca
+```mermaid
+flowchart TB
+    subgraph HWI["mujoco_ros2_control (hardware)"]
+        subgraph FIS["hilo de física"]
+            PRE["pre_step de los plugins"] --> ST["mj_step"]
+            ST --> PRE
+        end
+        subgraph CTL["hilo de control"]
+            RD["read()"] --> UR["update_read de cada plugin"]
+            UR --> CO["controladores"]
+            CO --> WR["write()"]
+            WR --> UW["update_write"]
+        end
+    end
+    UR --> SFM["SensorFuerzaMuneca<br>sensordata _force y _torque<br>site_xmat con mj_kinematics"]
+    SFM --> TOP["/fuerza_muneca"]
 ```
 Los plugins corren **dentro del bucle de control**: no deben bloquearse. En `update_read` solo está al día el estado de control (`time`, `qpos`, `qvel`, `sensordata`, `ctrl`…); lo que se derive de la posición hay que recalcularlo, como aquí `site_xmat` con `mj_kinematics`.
 

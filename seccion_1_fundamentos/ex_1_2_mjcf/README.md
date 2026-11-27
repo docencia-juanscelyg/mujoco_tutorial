@@ -1,3 +1,5 @@
+[← Volver a la Sección 1 – Fundamentos de MuJoCo](../README.md)
+
 # Ejemplo 1.2 – MJCF: un brazo de 2 GDL desde cero
 
 > **Tipo de ejemplo:** Python **sin ROS**. Solo necesita el venv; ni colcon ni `source` de ROS.
@@ -129,11 +131,28 @@ ex_1_2_mjcf/
 `mj_kinematics` solo calcula posiciones y orientaciones. `mj_forward` calcula todo lo que depende del estado (cinemática, fuerzas, aceleraciones) sin avanzar el tiempo. `mj_step` además integra.
 
 ## Cómo funciona por dentro: del XML a los arrays
-```
- <body name="eslabon2" pos="0.5 0 0">        MjModel (arrays indexados por id)
-   <joint name="codo" .../>          ──►     body_pos[2] = [0.5, 0, 0]   body_parentid[2] = 1
-   <inertial mass="0.8" .../>                jnt_bodyid[1] = 2           body_mass[2] = 0.8
-   <site name="efector" .../>                site_bodyid[0] = 2          site_pos[0] = [0.4, 0, 0]
+```mermaid
+flowchart LR
+    subgraph XML["XML: árbol de elementos"]
+        direction TB
+        BD["body eslabon2<br>pos = 0.5 0 0"]
+        J["joint codo"]
+        IN["inertial mass = 0.8"]
+        S["site efector"]
+        BD --- J
+        BD --- IN
+        BD --- S
+    end
+    C["Compilador<br>defaults, inercias,<br>ángulos, aplanar el árbol"]
+    subgraph MM["MjModel: arrays indexados por id"]
+        direction TB
+        A1["body_pos[2] = [0.5, 0, 0]<br>body_parentid[2] = 1<br>body_mass[2] = 0.8"]
+        A2["jnt_bodyid[1] = 2"]
+        A3["site_bodyid[0] = 2<br>site_pos[0] = [0.4, 0, 0]"]
+    end
+    XML --> C
+    C --> MM
+    MM -->|"+ qpos: mj_kinematics"| DD["MjData: xpos, site_xpos<br>(posiciones globales)"]
 ```
 El compilador aplica los defaults, calcula las inercias, convierte los ángulos y aplana el árbol. Después de compilar no hay «objetos», solo arrays. Las posiciones **globales**, como `xpos` o `site_xpos`, no están en el modelo: dependen de `qpos` y viven en `MjData`.
 

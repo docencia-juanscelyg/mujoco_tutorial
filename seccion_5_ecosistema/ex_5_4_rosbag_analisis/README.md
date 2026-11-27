@@ -1,3 +1,5 @@
+[← Volver a la Sección 5 – Ecosistema ROS sobre MuJoCo](../README.md)
+
 # Ejemplo 5.4 – rosbag2: análisis simulación frente a robot real
 
 > **Tipo de ejemplo:** paquete colcon `ament_python`: un nodo, un launch que graba con `ros2 bag record` y un script de análisis con `rosbag2_py`.
@@ -139,11 +141,20 @@ ex_5_4_rosbag_analisis/
 | Figura | matplotlib con backend `Agg`: señales arriba y error real − sim abajo |
 
 ## Cómo funciona por dentro
-```
- excitacion(t) ──┬──► robot_emulado variante=sim  ──► /comando, /joint_states ──► ros2 bag record ──► sim/
-                 └──► robot_emulado variante=real ──► (masa×1.15, b×2, +30 ms, +ruido) ──────────► real/
-                                                                                                    │
-            analizar_bags:  SequentialReader → deserialize → np.interp a 100 Hz → métricas ◄────────┘
+```mermaid
+flowchart LR
+    EX["excitacion(t)"] --> RS["robot_emulado<br>variante=sim"]
+    EX --> RR["robot_emulado variante=real<br>masa×1.15, b×2, +30 ms, +ruido"]
+    RS -->|"/comando, /joint_states"| B1["ros2 bag record<br>sim/"]
+    RR -->|"/comando, /joint_states"| B2["ros2 bag record<br>real/"]
+    B1 --> SR
+    B2 --> SR
+    subgraph AN["analizar_bags"]
+        direction TB
+        SR["SequentialReader"] --> DS["deserialize"]
+        DS --> IN["np.interp a 100 Hz"]
+        IN --> ME["métricas"]
+    end
 ```
 - **Por qué dos sellos.** En una bag, cada mensaje lleva el instante en que se grabó (reloj de pared) y, si tiene cabecera, el sello de quien lo publicó. Para comparar dos ejecuciones grabadas en momentos distintos sirve el de la cabecera, que aquí es tiempo simulado y empieza en 0 en las dos.
 - **Por qué compensar el retardo antes de juzgar el modelo.** Un retardo puro de 30 ms en una señal de 1.5 Hz y 0.4 rad produce un error de hasta 0.4·2π·1.5·0.03 ≈ 0.11 rad, mayor que cualquier error de masas. Primero se estima y se quita la latencia; lo que queda dice si el modelo dinámico es bueno.

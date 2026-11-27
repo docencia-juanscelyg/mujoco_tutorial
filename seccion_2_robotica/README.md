@@ -1,3 +1,5 @@
+[← Volver al índice del tutorial](../README.md)
+
 # Sección 2 – Robótica con MuJoCo (sin ROS)
 
 Las herramientas clásicas de la robótica de manipuladores, programadas directamente sobre MuJoCo: cinemática directa e inversa, control articular y en espacio operacional, y percepción con cámaras. Todo se valida con números: frente a la teoría, frente a una fórmula o con un criterio de error.

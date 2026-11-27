@@ -1,3 +1,5 @@
+[← Volver a la Sección 0 – Instalación](../README.md)
+
 # Ejemplo 0.3 – Entorno virtual Python con versiones fijadas
 
 > **Tipo de ejemplo:** Python **sin ROS**. No es un paquete colcon y no necesita `source` de ROS: solo el entorno virtual. Es además la **plantilla** de todos los ejemplos Python sin ROS del tutorial (ver el final).
@@ -99,12 +101,17 @@ Son los mismos que en el [ejemplo 0.1](../ex_0_1_requisitos/README.md#versionesp
 - `COLCON_IGNORE` saca la carpeta de colcon.
 
 ## Cómo funciona por dentro: dos libmujoco
-```
-  Python (venv)                         C++ / ROS
-  import mujoco                         find_package(mujoco_vendor) → mujoco::mujoco
-     │                                     │
-     ▼                                     ▼
-  .venv/.../mujoco/libmujoco.so.3.12.0   /opt/ros/rolling/opt/mujoco_vendor/lib/libmujoco.so.3.12.0
+```mermaid
+flowchart TB
+    V["versions.yaml<br>versión congelada 3.12.0"]
+    subgraph PY["Python (venv)"]
+        I["import mujoco"] --> L1[".venv/.../mujoco/libmujoco.so.3.12.0"]
+    end
+    subgraph CPP["C++ / ROS"]
+        F["find_package(mujoco_vendor)<br>→ mujoco::mujoco"] --> L2["/opt/ros/rolling/opt/mujoco_vendor/<br>lib/libmujoco.so.3.12.0"]
+    end
+    V -.->|"comparar_versiones.py"| L1
+    V -.->|"comparar_versiones.py"| L2
 ```
 Cada copia es independiente. Si `pip install mujoco` instalara otra versión, un MJCF con atributos nuevos cargaría en Python y fallaría en C++, o al revés. Los resultados numéricos también podrían diferir. Por eso la versión se congela en `versions.yaml` y este script la vigila.
 

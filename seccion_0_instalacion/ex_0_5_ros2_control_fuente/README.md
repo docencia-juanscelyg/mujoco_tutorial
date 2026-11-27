@@ -1,3 +1,5 @@
+[← Volver a la Sección 0 – Instalación](../README.md)
+
 # Ejemplo 0.5 – mujoco_ros2_control desde fuente (Release)
 
 > **Tipo de ejemplo:** paquete colcon `ament_python` que usa ROS 2. Sus dos ejecutables orquestan `git` y `colcon`.
@@ -103,10 +105,13 @@ Dos launch de una sola línea que ejecutan los nodos con argumentos fijos: `--mo
 `exec_depend` de `tutorial_versions`, de donde se leen repo y tag, y de `python3-yaml`. **No** depende de `mujoco_ros2_control`: ese paquete se compila en tiempo de ejecución.
 
 ## Cómo funciona por dentro: el overlay
-```
- orden de búsqueda tras `source install/setup.bash`:
-   1. ~/mujoco_tutorial/install/      ← mujoco_ros2_control compilado aquí (gana)
-   2. /opt/ros/rolling/         ← mujoco_ros2_control de apt (tapado)
+```mermaid
+flowchart TB
+    S["source install/setup.bash"] --> B["¿Dónde está mujoco_ros2_control?"]
+    B --> W{"1. ~/mujoco_tutorial/install/"}
+    W -->|"está: gana"| WS["Versión compilada en el workspace (Release)"]
+    W -->|"no está"| A["2. /opt/ros/rolling/<br>versión de apt"]
+    A -.- T["Si existe en los dos sitios,<br>la de apt queda tapada"]
 ```
 `install/setup.bash` antepone las rutas del workspace a `AMENT_PREFIX_PATH`, `LD_LIBRARY_PATH`, etc. Cualquier paquete que exista en ambos sitios se toma del workspace. `ros2 pkg prefix <paquete>` dice cuál se está usando.
 

@@ -1,3 +1,5 @@
+[← Volver a la Sección 6 – Proyecto final](../README.md)
+
 # Ejemplo 6.1 – Proyecto final: cuadrúpedo Go2 trotando con /cmd_vel
 
 > **Tipo de ejemplo:** paquete colcon `ament_cmake` en C++: una librería sin ROS (cinemática, marcha y controlador sobre MuJoCo) y dos nodos.
@@ -151,16 +153,36 @@ Publica a 50 Hz tres fases de mando (recto, curva, parado). Con `/odom` calcula,
 `go2_sim` con `visor` y `factor_tiempo_real`, y `paseo` si `paseo:=true` (a los 1 s). Al terminar el paseo se cierra todo (`OnProcessExit` → `Shutdown`).
 
 ## Cómo funciona por dentro
+```mermaid
+flowchart LR
+    CV["/cmd_vel"] --> LIM["limitar"]
+    LIM --> SUM(("+"))
+    LIM --> PI["PI(v_mando − v_medida)"]
+    PI --> SUM
+    SUM --> TR["trote (Raibert)"]
+    TR --> PIES["pies en el marco del cuerpo"]
+    PIES --> IK["IK analítica de pata"]
+    IK -->|"q*"| CT["ctrl = kp(q* − q) − kd q̇<br>− Jᵀ(0, 0, mg/n) en apoyo"]
+    TR -->|"apoyo / vuelo"| CT
+    CT --> MJ["MuJoCo"]
+    MJ -->|"v_medida (joint libre)"| PI
 ```
- /cmd_vel ─► limitar ─► + PI(v_mando − v_medida) ─► trote ─► pies (cuerpo) ─► IK ─► q*
-                              ▲                         │ apoyo/vuelo
-                              │ v_medida (joint libre)  ▼
-                           MuJoCo ◄── ctrl = kp(q* − q) − kd q̇ − Jᵀ(0,0,mg/n) [apoyo] ◄──┘
-```
-```
- fase:   0 ───────── 0.55 ───── 1        trote: FR+RL ███████████░░░░░░░░░███████████░░░░░
-         │  apoyo     │  vuelo  │                 FL+RR ░░░░███████████░░░░░░░░░███████████░
-                                                 (█ apoyo, ░ vuelo; los pares se solapan 10 %)
+```mermaid
+gantt
+    title Trote con T = 0.36 s y apoyo = 0.55 (dos ciclos, en rojo el apoyo)
+    dateFormat x
+    axisFormat %L ms
+    section FR + RL
+    apoyo :crit, 0, 198
+    vuelo : 198, 360
+    apoyo :crit, 360, 558
+    vuelo : 558, 720
+    section FL + RR
+    apoyo :crit, 0, 18
+    vuelo : 18, 180
+    apoyo :crit, 180, 378
+    vuelo : 378, 540
+    apoyo :crit, 540, 720
 ```
 - **Por qué compensar la gravedad.** En apoyo, las patas sostienen 15 kg. Con kp = 60 N·m/rad, un par de 10 N·m en la rodilla supone 0.17 rad de error: el cuerpo se hunde y los pies no llegan a donde dice el plan. La compensación aporta ese par de antemano y deja al PD solo el seguimiento.
 - **Por qué hace falta el lazo de velocidad.** El trote es *cinemático*: supone que los pies de apoyo no deslizan. En la realidad (y en MuJoCo, con contactos blandos) deslizan algo, y el cuerpo avanza menos. El PI corrige la velocidad planificada con la medida, igual que en gaitos.

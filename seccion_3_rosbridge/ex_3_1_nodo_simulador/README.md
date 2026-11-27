@@ -1,3 +1,5 @@
+[← Volver a la Sección 3 – Rosbridge propio](../README.md)
+
 # Ejemplo 3.1 – Nodo simulador: /clock y paso fijo
 
 > **Tipo de ejemplo:** paquete colcon `ament_cmake` (C++) con un nodo ROS 2.
@@ -96,15 +98,22 @@ El brazo del 2.3 con `<position kp="300" dampratio="1">`: el mando son ángulos.
 | `tiempo_ros()` | `pasos × dt` en nanosegundos enteros: los sellos no acumulan error de redondeo |
 
 ## Cómo funciona por dentro
-```
- hilo de simulación (1 kHz simulado)               executor de ROS (rclcpp::spin)
- ───────────────────────────────────               ──────────────────────────────
- loop:  lock(mutex)                                 callback /comandos:
-          mj_step                                      lock(mutex)
-          publicar /clock                              d->ctrl = mando
-          cada 10 pasos: /joint_states (+ TF)
-        unlock
-        sleep_until(inicio + t_sim / factor)  ◄── factor = 0: sin espera (lo más rápido)
+```mermaid
+sequenceDiagram
+    participant S as Hilo de simulación (1 kHz simulado)
+    participant X as mutex
+    participant E as Executor de ROS (rclcpp::spin)
+    loop cada paso
+        S->>X: lock
+        S->>S: mj_step y publicar /clock
+        Note right of S: cada 10 pasos: /joint_states (+ TF)
+        S->>X: unlock
+        S->>S: sleep_until(inicio + t_sim / factor)
+    end
+    Note over S: factor = 0: sin espera (lo más rápido)
+    E->>X: callback /comandos: lock
+    E->>E: ctrl = mando
+    E->>X: unlock
 ```
 - **Paso fijo**: la física siempre avanza 1 ms por paso, vaya el reloj de pared como vaya. Por eso es reproducible: con la misma secuencia de mandos en los mismos pasos, el estado es idéntico bit a bit.
 - **`/clock`**: los nodos que lo consumen deben tener `use_sim_time:=true`. Entonces `now()` devuelve el tiempo simulado, y sus temporizadores corren en tiempo simulado aunque la simulación vaya 10 veces más rápida que el reloj.

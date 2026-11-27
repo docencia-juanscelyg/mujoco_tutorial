@@ -1,3 +1,5 @@
+[← Volver a la Sección 2 – Robótica con MuJoCo (sin ROS)](../README.md)
+
 # Ejemplo 2.1 – Cinemática directa y jacobianos
 
 > **Tipo de ejemplo:** paquete colcon `ament_cmake` (C++).
@@ -106,12 +108,14 @@ Genera configuraciones aleatorias dentro de `jnt_range` con semilla fija (42), c
 Siguen la plantilla del 0.4 y reutilizan `ex_0_4_hola_mujoco::ex_0_4_hola_mujoco_lib`.
 
 ## Cómo funciona por dentro: el jacobiano en MuJoCo
-```
- mj_kinematics ─► xanchor, xaxis (ejes de las joints en el mundo), site_xpos
- mj_comPos     ─► centros de masas (necesarios para mj_jacBodyCom y la dinámica)
- mj_jacSite    ─► para cada GDL i que mueve el site:
-                    bisagra: Jp[:, i] = eje_i × (p_site − anclaje_i),  Jr[:, i] = eje_i
-                    corredera: Jp[:, i] = eje_i,                       Jr[:, i] = 0
+```mermaid
+flowchart TD
+    Q["qpos"] --> K["mj_kinematics<br>xanchor, xaxis (ejes de las joints en el mundo), site_xpos"]
+    K --> C["mj_comPos<br>centros de masas (mj_jacBodyCom y dinámica)"]
+    C --> JS["mj_jacSite: para cada GDL i que mueve el site"]
+    JS --> T{"tipo de joint"}
+    T -->|"bisagra"| H["Jp[:, i] = eje_i × (p_site − anclaje_i)<br>Jr[:, i] = eje_i"]
+    T -->|"corredera"| S["Jp[:, i] = eje_i<br>Jr[:, i] = 0"]
 ```
 Por eso el resultado es exacto, no aproximado, y coincide con el analítico. Hay variantes para cuerpos (`mj_jacBody`), centros de masas (`mj_jacBodyCom`) y puntos arbitrarios (`mj_jac`).
 

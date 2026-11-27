@@ -1,3 +1,5 @@
+[← Volver a la Sección 4 – ros2_control a fondo](../README.md)
+
 # Ejemplo 4.2 – Actuadores de MuJoCo e interfaces de mando: cambio en caliente
 
 > **Tipo de ejemplo:** paquete colcon `ament_cmake` con un nodo C++, sobre `mujoco_ros2_control`.
@@ -115,11 +117,16 @@ Es el del 4.1, pero el segundo spawner lleva `--inactive`: carga y configura `co
 | `main` | Las tres fases e imprime error, caída y tiempos. Código 0 si error < 0.02 rad, caída > 0.3 rad y ambos cambios correctos |
 
 ## Cómo funciona por dentro
-```
-                    ┌─ control_posicion (position) ─► PID del plugin ─┐
- /…/commands ──►    │                                                 ├─► ctrl del <motor> ─► MuJoCo
-                    └─ control_esfuerzo (effort) ─────────────────────┘
-                         solo uno activo: switch_controller (STRICT) los intercambia en un ciclo
+```mermaid
+flowchart LR
+    CMD["/…/commands"] --> CP["control_posicion<br>(interfaz position)"]
+    CMD --> CE["control_esfuerzo<br>(interfaz effort)"]
+    CP --> PID["PID del plugin"]
+    PID --> MOT["ctrl del motor"]
+    CE --> MOT
+    MOT --> MJ["MuJoCo"]
+    SW["switch_controller (STRICT)<br>solo uno activo, cambio en un ciclo"] -.-> CP
+    SW -.-> CE
 ```
 El cambio es **atómico**: en el mismo ciclo de control se desactiva uno y se activa el otro. Nunca hay dos controladores escribiendo en la misma joint ni un ciclo sin nadie al mando. Con `STRICT`, si alguna de las dos operaciones no es posible, no se hace ninguna.
 

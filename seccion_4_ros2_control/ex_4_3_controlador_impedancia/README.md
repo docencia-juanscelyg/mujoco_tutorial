@@ -1,3 +1,5 @@
+[← Volver a la Sección 4 – ros2_control a fondo](../README.md)
+
 # Ejemplo 4.3 – Controlador propio: impedancia articular
 
 > **Tipo de ejemplo:** paquete colcon `ament_cmake` con un **plugin** de controlador de ros2_control (C++). Usa el robot con motores del [ejemplo 4.2](../ex_4_2_interfaces_mando/).
@@ -100,12 +102,18 @@ ex_4_3_controlador_impedancia/
 4. Compara con K·(q_ref − q). Código 0 si el error es < 3 % y el brazo está quieto.
 
 ## Cómo funciona por dentro
-```
- /impedancia/referencia ──► callback ──► RealtimeThreadSafeBox ─┐
-                                                                ▼
- controller_manager (500 Hz): read ──► update(): τ = K(q_ref−q) − D q̇ ──► write
-        ▲  hombro/position, velocity                                   hombro/effort
-        └──────────── MujocoSystemInterface ◄──────── <motor> ctrl = τ ──┘
+```mermaid
+flowchart LR
+    REF["/impedancia/referencia"] --> CB["callback"]
+    CB --> BOX["RealtimeThreadSafeBox"]
+    subgraph CM["controller_manager (500 Hz)"]
+        RD["read"] --> UP["update()<br>τ = K(q_ref − q) − D q̇"]
+        UP --> WR["write"]
+    end
+    BOX --> UP
+    HW["MujocoSystemInterface"] -->|"hombro/position, velocity"| RD
+    WR -->|"hombro/effort"| HW
+    HW -->|"ctrl del motor = τ"| MJ["MuJoCo"]
 ```
 En equilibrio, q̇ = 0 y el par del muelle equilibra la gravedad: K·(q_ref − q) = g(q). Por eso la comparación con `qfrc_bias` es una prueba directa de la ley. Para que el brazo **llegue** a q_ref habría que sumar g(q) como prealimentación. Esa es la impedancia con compensación de gravedad, que exige conocer el modelo (sección 2.3).
 

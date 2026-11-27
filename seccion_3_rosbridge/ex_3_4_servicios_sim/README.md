@@ -1,3 +1,5 @@
+[← Volver a la Sección 3 – Rosbridge propio](../README.md)
+
 # Ejemplo 3.4 – Servicios de simulación: reiniciar, pausar y añadir objetos [opcional]
 
 > **Tipo de ejemplo:** paquete colcon `ament_python` con un nodo ROS 2.
@@ -88,11 +90,14 @@ ex_3_4_servicios_sim/
 | Ritmo en `bucle()` | Se marca con un contador propio de tiempo de pared, no con `d.time`, que vuelve a 0 al reiniciar y se congela en pausa |
 
 ## Cómo funciona por dentro: `recompile`
-```
- spec (editable) ── add_body / add_geom ──► spec'
- (m, d)  ── spec'.recompile(m, d) ──► (m', d')   m': modelo con la esfera nueva
-                                               d': time, qpos, qvel de lo que ya había,
-                                                   la esfera nueva en su posición inicial
+```mermaid
+flowchart LR
+    SP["spec (editable)"] -->|"add_body / add_geom"| SP2["spec'"]
+    MD["(m, d)"] --> RC["spec'.recompile(m, d)"]
+    SP2 --> RC
+    RC --> M2["m': modelo con la esfera nueva"]
+    RC --> D2["d': time, qpos, qvel de lo que ya había<br>+ la esfera nueva en su posición inicial"]
+    D2 -->|"mj_forward"| D3["xpos, contactos… al día"]
 ```
 `recompile` copia el estado por nombre de joint. Las magnitudes derivadas (`xpos`, contactos…) no se copian: hay que llamar a `mj_forward`. Lo detectó el test `test_anadir_conserva_el_estado_existente`.
 

@@ -1,3 +1,5 @@
+[← Volver a la Sección 0 – Instalación](../README.md)
+
 # Ejemplo 0.4 – Hola MuJoCo en C++
 
 > **Tipo de ejemplo:** paquete colcon `ament_cmake` (C++). Es también la **plantilla** de los paquetes C++ del tutorial.
@@ -130,11 +132,12 @@ ex_0_4_hola_mujoco/
 Un `launch_ros.actions.Node` con `output="screen"`. El programa no usa ROS, pero así se puede lanzar junto a otros nodos.
 
 ## Cómo funciona por dentro: `mjModel` y `mjData`
-```
- pendulo.xml ──mj_loadXML──► mjModel (constante)        mjData (cambia en cada paso)
-                              timestep, masas,   ──►     time, qpos, qvel, qacc,
-                              geometría, joints          fuerzas, contactos…
-                                         mj_step(m, d): d(t) → d(t + timestep)
+```mermaid
+flowchart LR
+    XML["pendulo.xml"] -->|"mj_loadXML"| M["mjModel (constante)<br>timestep, masas,<br>geometría, joints"]
+    M -->|"mj_makeData"| D0["mjData en t<br>time, qpos, qvel, qacc,<br>fuerzas, contactos…"]
+    D0 -->|"mj_step(m, d)"| D1["mjData en t + timestep"]
+    D1 -.->|"siguiente paso"| D0
 ```
 La separación permite tener varios estados (`mjData`) para un mismo modelo, por ejemplo para simular en paralelo. En Python es igual: `mujoco.MjModel` y `mujoco.MjData` (ver [ejemplo 0.3](../ex_0_3_entorno_python/)).
 

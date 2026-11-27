@@ -1,3 +1,5 @@
+[← Volver a la Sección 0 – Instalación](../README.md)
+
 # Ejemplo 0.6 – `tutorial_diag`: diagnóstico de la sección 0
 
 > **Tipo de ejemplo:** paquete colcon `ament_python` que usa ROS 2. El paquete se llama `tutorial_diag` y vive en la carpeta `ex_0_6_tutorial_diag`. Es también la **plantilla** de los paquetes Python con ROS: módulos separados, tests unitarios y `launch_testing`, y marcador `solo_local`.
@@ -138,6 +140,23 @@ Registra el marcador `solo_local`. Si `TUTORIAL_SOLO_HEADLESS=1`, `pytest_collec
 ### `package.xml` y `setup.py`
 - `exec_depend` de `ex_0_4_hola_mujoco` y `mujoco_ros2_control_demos`, porque el diagnóstico los **ejecuta**, y de `python3-pytest`, porque lanza pytest en los ejemplos sin ROS.
 - `entry_points` crea el ejecutable `check`.
+
+## Cómo funciona por dentro
+```mermaid
+flowchart LR
+    CLI["ros2 run tutorial_diag check<br>--rapido, --solo, --salida"] --> SEL["secciones a ejecutar<br>(SECCIONES en orden)"]
+    SEL --> BUC["ejecutar(): tabla nombre → función"]
+    BUC --> TRY{"¿la sección<br>lanza una excepción?"}
+    TRY -->|"no"| RES["lista de Resultado<br>OK / AVISO / FALLO"]
+    TRY -->|"sí"| ERR["Resultado: error interno (FALLO)"]
+    ERR --> RES
+    RES --> TERM["tabla en la terminal"]
+    RES --> MD["generar_markdown()<br>informe_diag_equipo_fecha.md"]
+    RES --> VER{"¿algún FALLO?"}
+    VER -->|"no"| LISTO["LISTO, código 0"]
+    VER -->|"sí"| NOLISTO["NO LISTO, código 1"]
+```
+Cada sección es independiente: una excepción en una se anota como `error interno` y el diagnóstico sigue con las demás. Las comprobaciones que pueden colgarse (render EGL, demo ROS) se ejecutan en **procesos aparte** con tiempo límite, así que el informe siempre se genera. Solo los `FALLO` cambian el veredicto: los `AVISO` señalan algo mejorable que no impide seguir el tutorial.
 
 ## Tests
 ```bash

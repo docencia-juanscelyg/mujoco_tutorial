@@ -1,3 +1,5 @@
+[← Volver al índice del tutorial](../README.md)
+
 # Sección 0 – Instalación
 
 Deja la máquina lista y verificada. Sigue en paralelo la guía [docs/instalacion.md](../docs/instalacion.md): cada paso de la guía corresponde a un ejemplo.

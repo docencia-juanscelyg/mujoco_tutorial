@@ -1,3 +1,5 @@
+[← Volver a la Sección 3 – Rosbridge propio](../README.md)
+
 # Ejemplo 3.2 – joint_states, TF y RViz sincronizados con la física
 
 > **Tipo de ejemplo:** paquete colcon `ament_cmake` (C++ y launch). Reutiliza el nodo simulador del [ejemplo 3.1](../ex_3_1_nodo_simulador/).
@@ -80,11 +82,13 @@ ex_3_2_tf_rviz/
 | Resultado | Error medio y máximo, y el peor instante. Código 0 si el máximo < `tolerancia` (1 mm) |
 
 ## Cómo funciona por dentro
-```
- nodo_simulador ──/joint_states (100 Hz)──► robot_state_publisher ──/tf──► mundo→brazo→antebrazo (→efector, /tf_static)
-       │                                                                          │
-       └──────────────────────/tf──────────────────────────► mundo→mujoco/efector │
-                                                                    verificar_tf: ‖Δ‖ en el mismo sello
+```mermaid
+flowchart LR
+    SIM["nodo_simulador"] -->|"/joint_states (100 Hz)"| RSP["robot_state_publisher"]
+    RSP -->|"/tf y /tf_static"| T1["mundo → brazo → antebrazo → efector"]
+    SIM -->|"/tf"| T2["mundo → mujoco/efector"]
+    T1 --> V["verificar_tf<br>‖Δ‖ en el mismo sello"]
+    T2 --> V
 ```
 Al montar el ejemplo, el error inicial era de 1 mm de media y 33 mm de máximo. Tenía dos causas, y ambas se dan en proyectos reales:
 1. **`mj_step` deja las magnitudes derivadas un paso atrás.** Calcula `site_xpos` con el estado de antes de integrar y luego avanza `qpos`. El simulador publicaba `qpos(t)` junto a la pose del site de `t − 1 ms`. Solución: `mj_forward` después de `mj_step` (ver el [3.1](../ex_3_1_nodo_simulador/)).

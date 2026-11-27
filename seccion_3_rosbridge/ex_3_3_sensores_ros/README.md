@@ -1,3 +1,5 @@
+[← Volver a la Sección 3 – Rosbridge propio](../README.md)
+
 # Ejemplo 3.3 – Sensores en ROS 2: Imu, Image y LaserScan
 
 > **Tipo de ejemplo:** paquete colcon `ament_python` con dos nodos ROS 2.
@@ -113,13 +115,23 @@ ex_3_3_sensores_ros/
 | `procesar` | Segmentación → `retroproyectar_optico` con fx, fy, cx, cy de K → `buffer.lookup_transform("mundo", frame_id)` → media de los puntos − medio lado → `PointStamped` en `cubo/estimado` |
 
 ## Cómo funciona por dentro
-```
- simulador_sensores                                         detector_cubo
- ──────────────────                                         ─────────────
- Renderer ─► Image rgb8  ──┐
-          ─► Image 32FC1 ──┼─(mismo sello)─► emparejar ─► segmentar ─► retroproyectar (K)
- CameraInfo (K) ───────────┘                                             │
- TF estático mundo→camara_optica ─────────────────────► lookup_transform ┘─► PointStamped
+```mermaid
+flowchart LR
+    subgraph SS["simulador_sensores"]
+        R["Renderer"]
+        CI["CameraInfo (K)"]
+        TF["TF estático<br>mundo → camara_optica"]
+    end
+    subgraph DC["detector_cubo"]
+        EM["emparejar por sello"] --> SEG["segmentar"]
+        SEG --> RP["retroproyectar (K)"]
+        RP --> LT["lookup_transform"]
+        LT --> PS["PointStamped"]
+    end
+    R -->|"Image rgb8"| EM
+    R -->|"Image 32FC1"| EM
+    CI --> RP
+    TF --> LT
 ```
 **Dos convenios de cámara.** MuJoCo hereda el de OpenGL: mira hacia −Z con +Y arriba. ROS (REP 103) usa el marco **óptico**: +Z hacia delante, +Y hacia abajo y +X a la derecha, que coincide con el sentido de filas y columnas de la imagen. Publicar el TF del marco óptico deja la retroproyección sin signos raros, y el detector vale para cualquier cámara ROS.
 

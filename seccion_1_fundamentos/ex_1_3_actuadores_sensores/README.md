@@ -1,3 +1,5 @@
+[← Volver a la Sección 1 – Fundamentos de MuJoCo](../README.md)
+
 # Ejemplo 1.3 – Actuadores y sensores con ruido
 
 > **Tipo de ejemplo:** paquete colcon `ament_cmake` (C++).
@@ -162,12 +164,16 @@ Lee las opciones de la línea de órdenes (ignora `--ros-args` si se lanza desde
 Siguen la plantilla del 0.4 y, como el 1.1, reutilizan `ex_0_4_hola_mujoco::ex_0_4_hola_mujoco_lib`. La librería agrupa cuatro ficheros fuente. Hay dos gtests y un launch test.
 
 ## Cómo funciona por dentro: fusionar dos sensores malos
-```
-              alta frecuencia (fiable a corto plazo)
-  giroscopio ── ∫ω dt ──► [ ×α ] ──┐
-                                   (+)──► θ estimado ──┐
-  acelerómetro ─ atan2 ─► [×(1−α)]─┘                   │
-              baja frecuencia (sin deriva)        realimentación (θ anterior)
+```mermaid
+flowchart LR
+    G["giroscopio ω<br>fiable a corto plazo"] --> INT["θ anterior + ω·dt"]
+    INT --> KA["× α<br>(alta frecuencia)"]
+    A["acelerómetro<br>sin deriva"] --> AT["atan2(a)"]
+    AT --> KB["× (1 − α)<br>(baja frecuencia)"]
+    KA --> SUM(("+"))
+    KB --> SUM
+    SUM --> TH["θ estimado"]
+    TH -.->|"realimentación"| INT
 ```
 | τ del complementario | Error RMS | Qué domina |
 |---|---|---|

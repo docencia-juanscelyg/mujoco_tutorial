@@ -1,3 +1,5 @@
+[← Volver a la Sección 5 – Ecosistema ROS sobre MuJoCo](../README.md)
+
 # Ejemplo 5.1 – MoveIt 2 sobre MuJoCo: pick & place con el Panda
 
 > **Tipo de ejemplo:** paquete colcon `ament_cmake` con un nodo C++ (MoveGroupInterface).
@@ -153,16 +155,18 @@ En `CMakeLists.txt`, `add_custom_command` lo ejecuta con `${Python3_EXECUTABLE}`
 Todo va dentro de una `OpaqueFunction` porque el valor de `headless` hace falta como texto para las *mappings* de xacro.
 
 ## Cómo funciona por dentro
-```
-  pick_place (C++) ──MoveGroupInterface──► move_group ──OMPL / cartesiano──► trayectoria
-        │   ▲                                   │ FollowJointTrajectory
-        │   │ /estado_objetos                   ▼
-        │   │ (FreeJointStatePublisher)   panda_arm_controller (JTC, 200 Hz)
-        │   │                                   │ position
-        │ /panda_hand_controller/commands       ▼
-        └──────────────────────────────► MujocoSystemInterface ──ctrl──► actuadores de posición
-                                                ▲                         del MJCF (Menagerie)
-                                   /joint_states│◄── qpos ── física: contactos dedo–cubo
+```mermaid
+flowchart LR
+    PP["pick_place (C++)"] -->|"MoveGroupInterface"| MG["move_group<br>OMPL / cartesiano"]
+    MG -->|"FollowJointTrajectory"| JTC["panda_arm_controller<br>(JTC, 200 Hz)"]
+    PP -->|"/panda_hand_controller/commands"| HC["panda_hand_controller"]
+    JTC -->|"position"| HW["MujocoSystemInterface"]
+    HC -->|"position"| HW
+    HW -->|"ctrl"| ACT["actuadores de posición<br>del MJCF (Menagerie)"]
+    ACT --> FIS["física: contactos dedo–cubo"]
+    FIS -->|"qpos"| HW
+    HW -->|"/joint_states"| MG
+    FIS -->|"/estado_objetos<br>(FreeJointStatePublisher)"| PP
 ```
 - **Dos modelos del mismo robot.** MoveIt usa el URDF (colisiones con mallas de `panda_description`) y MuJoCo el MJCF de Menagerie. Coinciden en cinemática y nombres de joints, que es lo único que las une. La escena de colisión de MoveIt (mesa, cubo) es aparte: aquí se construye con la pose medida en MuJoCo.
 - **Agarre por fuerza.** El controlador manda "cerrar a 0". El actuador de posición (kp = 1000 N/m) empuja con kp·0.02 = 20 N por dedo contra el cubo. El rozamiento (μ = 1, cono elíptico) sostiene 0.1 kg con margen.

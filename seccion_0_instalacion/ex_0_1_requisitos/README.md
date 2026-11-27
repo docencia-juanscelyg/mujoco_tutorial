@@ -1,3 +1,5 @@
+[← Volver a la Sección 0 – Instalación](../README.md)
+
 # Ejemplo 0.1 – Requisitos del sistema
 
 > **Tipo de ejemplo:** Python **sin ROS**. No es un paquete colcon y no necesita `source` de ROS. Funciona incluso con el `python3` del sistema, antes de crear el entorno virtual.
@@ -96,6 +98,18 @@ plataforma:
 
 ## Cómo funciona por dentro: dos maneras de pintar con OpenGL
 MuJoCo renderiza con OpenGL, pero necesita un **contexto** donde dibujar. Hay dos formas de conseguirlo:
+
+```mermaid
+flowchart LR
+    MJ["Render de MuJoCo"] --> CTX{"Contexto OpenGL"}
+    CTX -->|"con pantalla"| GLFW["GLFW + libGL<br>(GLX o Wayland)"]
+    CTX -->|"offscreen"| EGL["EGL<br>(solo el driver de la GPU)"]
+    GLFW --> XS["Servidor gráfico<br>DISPLAY o WAYLAND_DISPLAY"]
+    GLFW --> VIS["Visores: python -m mujoco.viewer,<br>demos de mujoco_ros2_control"]
+    EGL --> HL["Tests headless, cámaras simuladas<br>MUJOCO_GL=egl"]
+    XS -.->|"si falta: AVISO"| C1["comprobación opengl"]
+    HL -.->|"si falla: FALLO"| C2["comprobación egl"]
+```
 
 | | Con pantalla | Offscreen |
 |---|---|---|

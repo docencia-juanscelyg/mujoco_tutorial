@@ -1,3 +1,5 @@
+[← Volver a la Sección 5 – Ecosistema ROS sobre MuJoCo](../README.md)
+
 # Ejemplo 5.3 – TurtleBot3 en MuJoCo navegando con EasyNav
 
 > **Tipo de ejemplo:** paquete colcon `ament_python` con dos nodos ROS 2. Usa EasyNav, clonado y compilado en `src/Thirdparty`.
@@ -195,20 +197,35 @@ Adaptado del de `easynav_playground_kobuki`.
 La vista es cenital ortográfica (`TopDownOrtho`).
 
 ## Cómo funciona por dentro
-```
-         MuJoCo (simulador_tb3)                          EasyNav (system_main)
- ┌─────────────────────────────────┐   /scan    ┌──────────────┐
- │ escena 1.5 + TB3 (MjSpec)       │──────────► │ sensors_node │──► puntos ─┐
- │                                 │   /odom    ├──────────────┤            ▼
- │ encoders → OdometriaRuedas      │──────────► │ localizer    │ AMCL: map → odom
- │                                 │ TF odom→bf │ (AMCL)       │◄── map.base
- │ rasterizar() → OccupancyGrid ───┼──────────► │ maps_manager │ costmap = mapa + láser + inflado
- │                                 │incoming_map├──────────────┤
- │                                 │            │ planner (A*) │ camino al waypoint actual
- │ ctrl = ruedas_desde_twist(v, ω) │◄────────── │ controller   │ Regulated Pure Pursuit
- └─────────────────────────────────┘cmd_vel_    └──────────────┘
-                                    stamped            ▲  /easynav_control (NavigationControl)
-                                               navegar_waypoints (GoalManagerClient)
+```mermaid
+flowchart LR
+    subgraph SIM["MuJoCo (simulador_tb3)"]
+        direction TB
+        ESC["escena 1.5 + TB3 (MjSpec)"]
+        LDS["LDS"]
+        ODO["encoders → OdometriaRuedas"]
+        RAS["rasterizar() → OccupancyGrid"]
+        RUE["ctrl = ruedas_desde_twist(v, ω)"]
+    end
+    subgraph EN["EasyNav (system_main)"]
+        direction TB
+        SEN["sensors_node"]
+        LOC["localizer (AMCL)<br>map → odom"]
+        MAP["maps_manager<br>costmap = mapa + láser + inflado"]
+        PLA["planner (A*)<br>camino al waypoint actual"]
+        CON["controller<br>Regulated Pure Pursuit"]
+        SEN -->|"puntos"| LOC
+        SEN -->|"puntos"| MAP
+        MAP -->|"map.base"| LOC
+        MAP --> PLA
+        LOC --> PLA
+        PLA --> CON
+    end
+    LDS -->|"/scan"| SEN
+    ODO -->|"/odom y TF odom → base_footprint"| LOC
+    RAS -->|"incoming_map"| MAP
+    CON -->|"cmd_vel_stamped"| RUE
+    NW["navegar_waypoints<br>(GoalManagerClient)"] -->|"/easynav_control"| PLA
 ```
 - **Marcos**:
   - `map` = mundo de MuJoCo.

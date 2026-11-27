@@ -1,3 +1,5 @@
+[← Volver a la Sección 1 – Fundamentos de MuJoCo](../README.md)
+
 # Ejemplo 1.5 – MjSpec: generador de escenas aleatorias
 
 > **Tipo de ejemplo:** Python **sin ROS**. Solo necesita el venv; ni colcon ni `source` de ROS.
@@ -91,11 +93,13 @@ Es un MJCF completo: se puede abrir solo con `python -m mujoco.viewer --mjcf=mod
 | `main()` | Opciones `--semilla`, `--obstaculos`, `--robot`, `--salida` (`spec.to_xml()`, que necesita haber compilado antes) y `--visor` |
 
 ## Cómo funciona por dentro: MjSpec frente a MjModel
-```
-  XML ──MjSpec.from_file──┐
-                          ├──► MjSpec (editable: árbol de objetos) ──compile()──► MjModel (arrays)
-  código: MjSpec() ───────┘        add_body/add_geom/attach...                       │
-                                     to_xml() ◄──────────────────────────────────────┘
+```mermaid
+flowchart LR
+    XML["XML"] -->|"MjSpec.from_file"| SP["MjSpec<br>árbol de objetos editable"]
+    CODE["código: MjSpec()"] --> SP
+    SP -->|"add_body / add_geom / attach"| SP
+    SP -->|"compile()"| MM["MjModel<br>arrays para simular"]
+    SP -->|"to_xml()"| OUT["XML"]
 ```
 | | `MjSpec` | `MjModel` |
 |---|---|---|

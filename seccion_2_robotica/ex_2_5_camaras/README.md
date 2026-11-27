@@ -1,3 +1,5 @@
+[← Volver a la Sección 2 – Robótica con MuJoCo (sin ROS)](../README.md)
+
 # Ejemplo 2.5 – Cámaras: localizar un objeto en 3D
 
 > **Tipo de ejemplo:** Python **sin ROS**. Solo necesita el venv; ni colcon ni `source` de ROS.
@@ -79,10 +81,11 @@ ex_2_5_camaras/
 | `guardar(carpeta, ...)` | PNG de RGB, profundidad y máscara | Pillow (`python3-pil`) |
 
 ## Cómo funciona por dentro: del píxel al mundo
-```
-   imagen (u →, v ↓)          cámara MuJoCo                 mundo
-   píxel (u, v) + z  ──►  p_c = z·((u+½−W/2)/f, −(v+½−H/2)/f, −1)  ──►  p = cam_xpos + R·p_c
-                         (mira hacia −Z, +Y arriba)              R = cam_xmat (3×3)
+```mermaid
+flowchart LR
+    PX["píxel (u, v) + profundidad z<br>imagen: u hacia la derecha, v hacia abajo"] --> PC["p_c = z·((u+½−W/2)/f, −(v+½−H/2)/f, −1)<br>marco de la cámara MuJoCo:<br>mira hacia −Z, +Y arriba"]
+    PC --> PW["p = cam_xpos + R·p_c<br>R = cam_xmat (3×3)"]
+    PW --> MUNDO["punto en el mundo"]
 ```
 **Profundidad de MuJoCo**: es z, la distancia al **plano** de la cámara, que es justo lo que pide la fórmula pinhole. No es la distancia euclídea al centro óptico. Por eso la mesa da 1.2 m en toda la imagen.
 
