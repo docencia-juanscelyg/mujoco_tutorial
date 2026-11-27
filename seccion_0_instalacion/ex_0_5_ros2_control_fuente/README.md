@@ -65,7 +65,7 @@ ex_0_5_ros2_control_fuente/
 │   └── tests_fuente.py                # colcon test + resumen
 └── test/
     ├── test_unit_compilar.py          # órdenes generadas (sin clonar)
-    ├── test_unit_tests_fuente.py      # parsear_resumen, ficheros_con_fallos
+    ├── test_unit_tests_fuente.py      # parsear_resumen, ficheros_con_fallos, argumentos_test
     └── test_workspace_launch.py       # estado real del workspace (overlay, Release, tests)
 ```
 
@@ -94,7 +94,8 @@ ex_0_5_ros2_control_fuente/
 |---|---|
 | `colcon(ws, *args)` | Ejecuta `python -m colcon …` en la raíz del workspace y captura la salida |
 | `paquetes_fuente(ws)` | `colcon list --names-only --base-paths src/Thirdparty` |
-| `ejecutar_tests(ws, paquetes)` | `colcon test --base-paths src/Thirdparty --packages-select …` |
+| `argumentos_test(base, paquetes, solo_headless)` | `test --base-paths … --packages-select …`. Con `solo_headless` añade al final `--ctest-args -E ^(test_camera_plugin)$`: ese test de terceros necesita render OpenGL con GPU |
+| `ejecutar_tests(ws, paquetes)` | `colcon test` con esos argumentos. `solo_headless` sale de `TUTORIAL_SOLO_HEADLESS=1`, la misma variable que omite los tests `solo_local` del tutorial |
 | `parsear_resumen(linea)` | Expresión regular sobre `Summary: N tests, E errors, F failures, S skipped`. Admite singular gracias a `s?` |
 | `ficheros_con_fallos(texto)` | Líneas de `colcon test-result` de los ficheros de resultados con errores o fallos (descarta el `Summary`) |
 | `main()` | Suma los resúmenes de `colcon test-result --test-result-base build/<paquete>` de cada paquete. Imprime `OK tests=N fallos=0` (código 0) o `FALLO …` (código 1). `N = 0` cuenta como fallo. Si hay fallos, lista los ficheros afectados y muestra el detalle de esos paquetes con `colcon test-result --verbose` |
@@ -128,7 +129,7 @@ colcon test-result --test-result-base build/ex_0_5_ros2_control_fuente --verbose
 | Test | Qué verifica |
 |---|---|
 | `test_unit_compilar.py` | `nombre_repo`. `ordenes` clona solo si no existe la carpeta y siempre compila en Release |
-| `test_unit_tests_fuente.py` | `parsear_resumen` con plural, singular y texto sin resumen (`ValueError`). `ficheros_con_fallos`: de 3 ficheros y un `Summary`, devuelve los 2 con errores o fallos |
+| `test_unit_tests_fuente.py` | `parsear_resumen` con plural, singular y texto sin resumen (`ValueError`). `ficheros_con_fallos`: de 3 ficheros y un `Summary`, devuelve los 2 con errores o fallos. `argumentos_test`: sin GPU termina en `--ctest-args -E ^(test_camera_plugin)$` |
 | `test_workspace_launch.py` | **Estado real del workspace**: `ros2 pkg prefix mujoco_ros2_control` dentro de `<ws>/install`, `CMAKE_BUILD_TYPE=Release` en `build/mujoco_ros2_control/CMakeCache.txt`, resultados de tests con 0 fallos y `tests_fuente --sin-ejecutar` → `OK tests=N fallos=0`. Falla hasta que hayas ejecutado los pasos 2 y 5 |
 
 ## Problemas frecuentes

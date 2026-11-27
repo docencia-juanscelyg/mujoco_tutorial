@@ -8,6 +8,9 @@ Qué hace:
          OK tests=<N> fallos=0                       → código 0
          FALLO tests=<N> fallos=<F> errores=<E>      → código 1
      N = 0 también es FALLO: significa que no se ejecutó ningún test.
+  Con ``TUTORIAL_SOLO_HEADLESS=1`` (sin GPU, como en el CI) se omiten los tests de
+  terceros que necesitan render OpenGL real (``TESTS_CON_RENDER``), igual que los
+  tests ``solo_local`` del tutorial.
   4. Si hay fallos, dice qué ficheros de resultados los tienen y muestra el
      detalle (``colcon test-result --verbose``) de esos paquetes.
 
@@ -16,12 +19,18 @@ Uso (con ROS, el venv y el workspace cargados):
     ros2 run ex_0_5_ros2_control_fuente tests_fuente --sin-ejecutar  # solo resumir
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 from ex_0_5_ros2_control_fuente.espacio_trabajo import ruta_thirdparty, ruta_ws
+
+
+# Tests de src/Thirdparty que necesitan render OpenGL con GPU: con EGL por software
+# (Mesa llvmpipe) el plugin de cámara de mujoco_ros2_control no obtiene framebuffer.
+TESTS_CON_RENDER = ("test_camera_plugin",)
 
 
 def colcon(ws: Path, *args: str) -> subprocess.CompletedProcess:
@@ -36,10 +45,21 @@ def paquetes_fuente(ws: Path) -> list[str]:
     return r.stdout.split()
 
 
+def argumentos_test(base: str, paquetes: list[str], solo_headless: bool) -> list[str]:
+    """Argumentos de ``colcon test``; sin GPU excluye TESTS_CON_RENDER con ``ctest -E``.
+
+    ``--ctest-args`` se come todo lo que va detrás: tiene que ir al final.
+    """
+    args = ["test", "--base-paths", base, "--packages-select", *paquetes]
+    if solo_headless:
+        args += ["--ctest-args", "-E", "^(" + "|".join(TESTS_CON_RENDER) + ")$"]
+    return args
+
+
 def ejecutar_tests(ws: Path, paquetes: list[str]) -> int:
     """Lanza ``colcon test`` solo para ``paquetes``. Devuelve el código de salida."""
-    r = colcon(ws, "test", "--base-paths", str(ruta_thirdparty(ws)),
-               "--packages-select", *paquetes)
+    solo_headless = os.environ.get("TUTORIAL_SOLO_HEADLESS") == "1"
+    r = colcon(ws, *argumentos_test(str(ruta_thirdparty(ws)), paquetes, solo_headless))
     return r.returncode
 
 
