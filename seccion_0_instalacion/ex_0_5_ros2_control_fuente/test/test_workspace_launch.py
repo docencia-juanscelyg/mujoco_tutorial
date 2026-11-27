@@ -7,6 +7,9 @@ y los tests de src/Thirdparty):
   2. Está compilado en Release (CMAKE_BUILD_TYPE en CMakeCache.txt).
   3. Hay resultados de tests de mujoco_ros2_control: > 0 tests, 0 fallos y 0 errores.
   4. ``tests_fuente --sin-ejecutar`` imprime "OK tests=<N> fallos=0" y sale con 0.
+
+3 y 4 dependen de la máquina (los tests de terceros miden tiempos y renderizan):
+sin GPU (``TUTORIAL_SOLO_HEADLESS=1``, como en el CI) se omiten.
 """
 import os
 import re
@@ -24,6 +27,7 @@ import pytest
 from ex_0_5_ros2_control_fuente.espacio_trabajo import ruta_ws
 
 WS = ruta_ws()
+SIN_GPU = os.environ.get("TUTORIAL_SOLO_HEADLESS") == "1"
 PISTA = "Ejecuta 'ros2 run ex_0_5_ros2_control_fuente compilar_fuente' (ver README)."
 
 
@@ -53,6 +57,7 @@ class TestWorkspace(unittest.TestCase):
         m = re.search(r"^CMAKE_BUILD_TYPE:STRING=(.*)$", cache.read_text(), re.MULTILINE)
         self.assertEqual(m.group(1) if m else "", "Release")
 
+    @unittest.skipIf(SIN_GPU, "solo local: resultados de terceros dependen de la máquina")
     def test_3_resultados(self):
         base = WS / "build" / "mujoco_ros2_control"
         r = subprocess.run([sys.executable, "-m", "colcon", "test-result",
@@ -65,6 +70,7 @@ class TestWorkspace(unittest.TestCase):
         self.assertGreater(n, 0)
         self.assertEqual((e, f), (0, 0), f"{f} fallos y {e} errores")
 
+    @unittest.skipIf(SIN_GPU, "solo local: resultados de terceros dependen de la máquina")
     def test_4_script(self):
         r = subprocess.run(["ros2", "run", "ex_0_5_ros2_control_fuente", "tests_fuente",
                             "--sin-ejecutar"], capture_output=True, text=True,

@@ -130,7 +130,7 @@ colcon test-result --test-result-base build/ex_0_5_ros2_control_fuente --verbose
 |---|---|
 | `test_unit_compilar.py` | `nombre_repo`. `ordenes` clona solo si no existe la carpeta y siempre compila en Release |
 | `test_unit_tests_fuente.py` | `parsear_resumen` con plural, singular y texto sin resumen (`ValueError`). `ficheros_con_fallos`: de 3 ficheros y un `Summary`, devuelve los 2 con errores o fallos. `argumentos_test`: sin GPU termina en `--ctest-args -E ^(test_camera_plugin)$` |
-| `test_workspace_launch.py` | **Estado real del workspace**: `ros2 pkg prefix mujoco_ros2_control` dentro de `<ws>/install`, `CMAKE_BUILD_TYPE=Release` en `build/mujoco_ros2_control/CMakeCache.txt`, resultados de tests con 0 fallos y `tests_fuente --sin-ejecutar` → `OK tests=N fallos=0`. Falla hasta que hayas ejecutado los pasos 2 y 5 |
+| `test_workspace_launch.py` | **Estado real del workspace**: `ros2 pkg prefix mujoco_ros2_control` dentro de `<ws>/install`, `CMAKE_BUILD_TYPE=Release` en `build/mujoco_ros2_control/CMakeCache.txt`, resultados de tests con 0 fallos y `tests_fuente --sin-ejecutar` → `OK tests=N fallos=0`. Falla hasta que hayas ejecutado los pasos 2 y 5. Las dos últimas comprobaciones dependen de la máquina (los tests de terceros miden tiempos y renderizan): con `TUTORIAL_SOLO_HEADLESS=1` se omiten |
 
 ## Problemas frecuentes
 | Síntoma | Causa y solución |
