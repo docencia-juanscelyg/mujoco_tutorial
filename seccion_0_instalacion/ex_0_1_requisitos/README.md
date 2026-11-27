@@ -48,6 +48,7 @@ ex_0_1_requisitos/
 ├── pytest.ini                   # configuración de pytest para esta carpeta
 ├── COLCON_IGNORE                # colcon no trata esta carpeta como paquete
 └── test/
+    ├── conftest.py                  # marcador solo_local (TUTORIAL_SOLO_HEADLESS=1 lo omite)
     ├── test_unit_requisitos.py      # cada comprobación con ficheros falsos
     └── test_comprobar_requisitos.py # ejecuta el script en tu máquina real
 ```
@@ -131,7 +132,7 @@ python -m pytest
 | Test | Qué verifica |
 |---|---|
 | `test_unit_requisitos.py` | Cada comprobación con datos controlados: un `os-release` de 24.04 da `FALLO`, un `/opt/ros/jazzy` se nombra en el error… No depende de la máquina |
-| `test_comprobar_requisitos.py` | Ejecuta el script con `subprocess` y exige `RESULTADO: VERDE` y código `0`. **Depende de tu máquina**: si falla, el mensaje dice qué comprobación está en rojo |
+| `test_comprobar_requisitos.py` | Ejecuta el script con `subprocess` y exige las 5 comprobaciones. `test_sistema_en_verde` (*solo local*: necesita GPU) exige `RESULTADO: VERDE` y código `0`; **depende de tu máquina**, y si falla, el mensaje dice qué comprobación está en rojo. `test_sistema_sin_gpu` es la versión del CI: ningún `FALLO` salvo `gpu`, y código de salida coherente con el resultado |
 
 ## Problemas frecuentes
 | Síntoma | Causa y solución |

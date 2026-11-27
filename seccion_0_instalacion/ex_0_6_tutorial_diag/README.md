@@ -107,7 +107,7 @@ ex_0_6_tutorial_diag/
 | `mujoco_versiones(v)` | Ejecuta `ros2 run ex_0_4_hola_mujoco hola_mujoco` y lee `MuJoCo librería : X`. Es la versión que carga **de verdad** el lado C++ |
 | `render_offscreen()` | Renderiza un fotograma 64×64 con `mujoco.Renderer` en un **proceso aparte** con `MUJOCO_GL=egl`. Si el driver se cuelga, no arrastra al diagnóstico |
 | `workspace(ws)` | `get_package_prefix` de cada paquete. Comprueba que `mujoco_ros2_control` está bajo `<ws>/install` y que `CMakeCache.txt` dice `Release` |
-| `entorno_sin_ros()` | Entorno mínimo: `HOME`, `PATH` del venv y variables de pantalla, **sin** nada de ROS |
+| `entorno_sin_ros()` | Entorno mínimo: `HOME`, `PATH` del venv, variables de pantalla, `TUTORIAL_SOLO_HEADLESS` y las de EGL por software, **sin** nada de ROS |
 | `tests_python(raiz)` | `python -m pytest -q` en cada carpeta de `EJEMPLOS_PYTHON` con `entorno_sin_ros()`. Demuestra que esos ejemplos no dependen de ROS |
 | `tests_colcon(ws)` | `colcon test-result --test-result-base build/<paquete>` para cada uno de `PAQUETES_COLCON` |
 | `simulacion_headless(dominio=99)` | Lanza `03_pid_control.launch.py headless:=true` en su propio grupo de procesos (`start_new_session=True`). Espera con `ros2 topic echo --once /joint_states sensor_msgs/msg/JointState` y al final para todo el grupo con `os.killpg` |

@@ -209,12 +209,18 @@ def resumen_pytest(texto: str) -> tuple[int, int] | None:
 
 
 def entorno_sin_ros() -> dict[str, str]:
-    """Entorno mínimo: el del venv actual sin ninguna variable de ROS."""
+    """Entorno mínimo: el del venv actual sin ninguna variable de ROS.
+
+    Hereda solo la pantalla, ``TUTORIAL_SOLO_HEADLESS`` (el CI omite los tests
+    solo_local) y las variables de Mesa para EGL por software.
+    """
     venv_bin = str(Path(sys.prefix) / "bin")
+    heredadas = ("DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR",
+                 "TUTORIAL_SOLO_HEADLESS", "__EGL_VENDOR_LIBRARY_FILENAMES",
+                 "LIBGL_ALWAYS_SOFTWARE")
     return {"HOME": os.environ.get("HOME", ""), "PATH": f"{venv_bin}:/usr/bin:/bin",
             "VIRTUAL_ENV": sys.prefix, "MUJOCO_GL": "egl",
-            **{k: os.environ[k] for k in ("DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR")
-               if k in os.environ}}
+            **{k: os.environ[k] for k in heredadas if k in os.environ}}
 
 
 def tests_python(raiz_tutorial: Path) -> list[Resultado]:

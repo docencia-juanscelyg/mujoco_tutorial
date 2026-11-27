@@ -61,8 +61,8 @@ jobs:
         with:
           path: src/mujoco_tutorial
 
-      - name: ROS 2 Rolling por apt (solo mujoco_vendor)
-        run: bash src/mujoco_tutorial/tools/ci/instalar_ros.sh ros-rolling-mujoco-vendor
+      - name: ROS 2 Rolling por apt (ros-core y mujoco_vendor)
+        run: bash src/mujoco_tutorial/tools/ci/instalar_ros.sh ros-rolling-ros-core ros-rolling-mujoco-vendor
 
       - name: Entorno virtual Python (crear_venv.sh, ejemplo 0.3)
         run: bash src/mujoco_tutorial/seccion_0_instalacion/ex_0_3_entorno_python/tools/crear_venv.sh "$GITHUB_WORKSPACE"
