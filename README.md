@@ -70,15 +70,3 @@ Todas las versiones están en [versions.yaml](versions.yaml). Empieza por [docs/
 ## ¿Está todo listo?
 
 Al terminar la sección 0, `ros2 run tutorial_diag check` comprueba la instalación completa y genera un informe Markdown con el veredicto `LISTO` o `NO LISTO`.
-
-## Integración continua
-
-Con cada push a `main`, cada pull request hacia `main` y cada noche, [GitHub Actions](.github/workflows/ci.yml) comprueba el tutorial en Ubuntu 26.04 con ROS 2 Rolling:
-
-| Trabajo | Cuándo | Qué comprueba |
-|---|---|---|
-| `documentacion` | Push y PR a `main`, cada noche y a mano | Convenciones de los README (`tools/revisar_readmes.py`) y sintaxis de los diagramas Mermaid |
-| `ejemplos-sin-ros` | Push y PR a `main`, cada noche y a mano | Los tests de los ejemplos Python sin ROS, en un entorno sin ROS (`tools/tests_sin_ros.py`) |
-| `workspace` | Push y PR a `main`, cada noche y a mano | Compila todo el workspace, pasa `colcon test` y `tutorial_diag check --ci` |
-
-Los runners no tienen GPU: los tests de render usan EGL por software y los marcados `solo_local` se omiten. La ejecución nocturna detecta a tiempo los cambios de Rolling que rompen algo.

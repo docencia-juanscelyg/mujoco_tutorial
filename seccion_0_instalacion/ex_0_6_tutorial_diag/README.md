@@ -45,6 +45,7 @@ Diagnóstico completo en un equipo preparado. El único `AVISO` es la segunda co
 · sistema ...
 …
 [OK   ] Sistema                          Ubuntu                       Ubuntu 26.04.1 LTS (esperado 26.04)
+[OK   ] Sistema                          RMW                          RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 [OK   ] MuJoCo                           Python == C                  Python 3.12.0 / C 3.12.0
 [OK   ] ROS + MuJoCo                     demo PID headless            /joint_states recibido en 1.2 s
 [OK   ] Rendimiento                      tiempo real                  RTF=336.9 (mínimo 10.0)
@@ -57,7 +58,7 @@ El informe empieza con `**Veredicto**: **LISTO**` si no hay fallos y tiene una t
 ## Qué comprueba
 | Sección (`--solo`) | Comprobaciones |
 |---|---|
-| Sistema (`sistema`) | Ubuntu y ROS según `versions.yaml`, GPU, pantalla, `ros2` y `git` en el PATH |
+| Sistema (`sistema`) | Ubuntu, ROS y RMW (`RMW_IMPLEMENTATION=rmw_cyclonedds_cpp` e instalado) según `versions.yaml`, GPU, pantalla, `ros2` y `git` en el PATH |
 | Paquetes apt (`apt`) | `mujoco_vendor` y `mujoco_ros2_control` con la versión congelada. Avisa si hay `libmujoco-dev` |
 | Python (`python`) | venv activo con `--system-site-packages`, `rclpy` importable, versiones pip exactas |
 | MuJoCo (`mujoco`) | Versión C, obtenida ejecutando `hola_mujoco` del ejemplo 0.4, igual a la de Python. Render EGL de un fotograma |
@@ -100,6 +101,7 @@ ex_0_6_tutorial_diag/
 | `version_apt_coincide(deb, esperada)` | `"0.1.2-2resolute.2026…"` coincide con `"0.1.2"`: compara solo la parte anterior al primer `-`, que es la versión original del proyecto (*upstream*) |
 | `resumen_test_result(texto)` | `(tests, fallos+errores)` de la línea `Summary:` de `colcon test-result` |
 | `resumen_pytest(texto)` | `(tests, fallos+errores)` de la última línea de `pytest -q` |
+| `comprobar_rmw(actual, esperado, instalado)` | `OK` solo si `RMW_IMPLEMENTATION` es el de `plataforma.rmw` y su librería existe en `/opt/ros/<distro>/lib`. Sin la variable es `FALLO`: ROS usaría Fast DDS ([FAQ #42](../../docs/FAQ.md)) |
 | `sistema(v)` | `/etc/os-release`, `ROS_DISTRO`, `nvidia-smi` o `/dev/dri/renderD*`, `DISPLAY`/`WAYLAND_DISPLAY` |
 | `herramientas()` | `shutil.which("ros2")`, `shutil.which("git")` |
 | `paquetes_apt(v)` | `dpkg-query -W -f=${Version} <deb>` comparado con la sección `ros_apt` de `versions.yaml` |

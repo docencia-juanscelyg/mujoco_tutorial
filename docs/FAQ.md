@@ -172,3 +172,8 @@ python -c "import mujoco; print(mujoco.__version__)"   # dentro del venv, debe d
 ### 41. MoveIt Servo: `ros2 topic pub` publica twists pero el robot no se mueve
 - **Causa**: Servo descarta todo mando cuyo `header.stamp` tenga más de `incoming_command_timeout` de antigüedad. Un mensaje sin sello lleva el instante 0 y siempre es viejo. Con un sello del reloj de pared y Servo en `use_sim_time`, el sello queda en el «futuro» y el último mando no caduca nunca.
 - **Solución**: `ros2 topic pub -s ... "{header: {stamp: now, frame_id: panda_link0}, ...}"` (`-s` = tiempo simulado). En los nodos, sellar con `get_clock().now()` y `use_sim_time:=true` (ejemplo 5.2).
+
+### 42. EasyNav no contesta: el cliente se queda en `SENT_GOAL` (ejemplo 5.3)
+- **Síntoma**: `navegar_waypoints` envía los waypoints y repite `estado=SENT_GOAL restante=0.00 m` hasta agotar el tiempo; el robot no se mueve.
+- **Causa**: el RMW. Sin `RMW_IMPLEMENTATION`, Rolling usa Fast DDS, y con él las respuestas del GoalManager de EasyNav por `/easynav_control` llegan con más de 10 s de retraso o se pierden. El tutorial se ha validado con Cyclone DDS.
+- **Solución**: `sudo apt install ros-rolling-rmw-cyclonedds-cpp` y `export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp` en `~/.bashrc` ([instalación](instalacion.md), paso 1). `ros2 run tutorial_diag check` lo comprueba (fila «RMW»).

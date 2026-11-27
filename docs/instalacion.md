@@ -16,10 +16,16 @@ Tiempo total aproximado: 30–45 min (la mayor parte, descargas).
 2. **Drivers de GPU**:
    - NVIDIA: `sudo ubuntu-drivers install` y reiniciar. Comprobar con `nvidia-smi`.
    - Intel/AMD: los drivers Mesa vienen de serie; debe existir `/dev/dri/renderD128`.
-3. **ROS 2 Rolling** por apt (guía oficial de instalación de Rolling para Ubuntu), y en `~/.bashrc`:
+3. **ROS 2 Rolling** por apt (guía oficial de instalación de Rolling para Ubuntu) y **Cyclone DDS** como RMW:
+   ```bash
+   sudo apt install ros-rolling-rmw-cyclonedds-cpp
+   ```
+   En `~/.bashrc`:
    ```bash
    source /opt/ros/rolling/setup.bash
+   export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
    ```
+   El tutorial se ha validado con Cyclone DDS (`plataforma.rmw` en `versions.yaml`). Con el RMW por defecto de Rolling (Fast DDS), la navegación con EasyNav del ejemplo 5.3 no funciona ([FAQ #42](FAQ.md)).
 4. Herramientas:
    ```bash
    sudo apt install git python3-venv python3-colcon-common-extensions python3-rosdep

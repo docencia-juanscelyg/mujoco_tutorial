@@ -12,6 +12,10 @@ plataforma:
   # Paquete ros2-testing-apt-source (configura el repositorio apt ros2-testing).
   # Lo instala el CI (tools/ci/instalar_ros.sh); en local, la guía oficial de Rolling.
   ros_apt_source: "1.3.0"
+  # RMW oficial del tutorial (paquete ros-rolling-rmw-cyclonedds-cpp). Todo se ha
+  # validado con Cyclone DDS; con Fast DDS (el de Rolling por defecto) EasyNav
+  # pierde las respuestas de su GoalManager (FAQ #42).
+  rmw: rmw_cyclonedds_cpp
 
 ros_apt:
   # Paquetes deb (repositorio packages.ros.org/ros2-testing a fecha de congelación)

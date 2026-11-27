@@ -51,8 +51,24 @@ def resumen_test_result(texto: str) -> tuple[int, int] | None:
 
 
 # ---------------------------------------------------------------- sistema
+def comprobar_rmw(actual: str | None, esperado: str, instalado: bool) -> Resultado:
+    """RMW_IMPLEMENTATION frente al de versions.yaml (plataforma.rmw).
+
+    Sin la variable, ROS usa su RMW por defecto (Fast DDS en Rolling), que NO es
+    con el que se ha validado el tutorial: es un FALLO, no un aviso.
+    """
+    paquete = "ros-rolling-" + esperado.replace("_", "-")
+    if not instalado:
+        return Resultado("Sistema", "RMW", FALLO, f"{esperado} no instalado: sudo apt install {paquete}")
+    if actual != esperado:
+        return Resultado("Sistema", "RMW", FALLO,
+                         f"RMW_IMPLEMENTATION={actual or '(sin definir: Fast DDS)'}; "
+                         f"export RMW_IMPLEMENTATION={esperado}")
+    return Resultado("Sistema", "RMW", OK, f"RMW_IMPLEMENTATION={actual}")
+
+
 def sistema(v: dict) -> list[Resultado]:
-    """Ubuntu y ROS de versions.yaml, GPU y pantalla."""
+    """Ubuntu, ROS y RMW de versions.yaml, GPU y pantalla."""
     s = "Sistema"
     osr = dict(re.findall(r'^(\w+)="?([^"\n]*)"?$', Path("/etc/os-release").read_text(), re.M))
     ok_os = osr.get("VERSION_ID") == v["plataforma"]["ubuntu"]
@@ -61,6 +77,9 @@ def sistema(v: dict) -> list[Resultado]:
     distro = os.environ.get("ROS_DISTRO")
     res.append(Resultado(s, "ROS 2", OK if distro == v["plataforma"]["ros_distro"] else FALLO,
                          f"ROS_DISTRO={distro} (esperado {v['plataforma']['ros_distro']})"))
+    rmw = v["plataforma"]["rmw"]
+    libreria = Path("/opt/ros") / v["plataforma"]["ros_distro"] / "lib" / f"lib{rmw}.so"
+    res.append(comprobar_rmw(os.environ.get("RMW_IMPLEMENTATION"), rmw, libreria.exists()))
     r = _ejecutar(["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"])
     if r.returncode == 0:
         res.append(Resultado(s, "GPU", OK, r.stdout.strip().splitlines()[0]))
