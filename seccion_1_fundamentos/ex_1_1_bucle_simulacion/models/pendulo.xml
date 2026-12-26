@@ -20,8 +20,12 @@
   <worldbody>
     <light pos="0 -2 3" dir="0 0.5 -1"/>
     <geom name="suelo" type="plane" size="2 2 0.1" pos="0 0 -1.5" rgba="0.8 0.8 0.8 1"/>
-    <!-- Soporte fijo: geometría del cuerpo "world" (no se mueve). -->
-    <geom name="soporte" type="box" size="0.3 0.02 0.02" rgba="0.3 0.3 0.3 1"/>
+    <!-- Soporte fijo: geometría del cuerpo "world" (no se mueve). Es decorativo:
+         contype="0" conaffinity="0" lo saca de la detección de colisiones. Si no,
+         la varilla (que nace en el origen) lo atraviesa y, desde MuJoCo 4, ese
+         contacto frena el péndulo (FAQ #45). -->
+    <geom name="soporte" type="box" size="0.3 0.02 0.02" rgba="0.3 0.3 0.3 1"
+          contype="0" conaffinity="0"/>
 
     <body name="pendulo">
       <!-- Bisagra en el origen del cuerpo, eje Y: oscila en el plano XZ.

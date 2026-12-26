@@ -47,7 +47,7 @@ sudo apt install ros-rolling-mujoco-vendor \
 Comprobar la versión de MuJoCo que trae el vendor (debe coincidir con `mujoco.c` de `versions.yaml`):
 ```bash
 grep mjVERSION_HEADER /opt/ros/rolling/opt/mujoco_vendor/include/mujoco/mujoco.h
-# #define mjVERSION_HEADER 3012000   ->  3.12.0
+# #define mjVERSION_HEADER 4002000   ->  4.2.0
 ```
 Prueba rápida, sin ventana:
 ```bash
@@ -93,7 +93,7 @@ ros2 run ex_0_4_hola_mujoco hola_mujoco
 Comprobar que el binario C++ usa la libmujoco del vendor:
 ```bash
 ldd install/ex_0_4_hola_mujoco/lib/ex_0_4_hola_mujoco/hola_mujoco | grep mujoco
-# libmujoco.so.3.12.0 => /opt/ros/rolling/opt/mujoco_vendor/lib/libmujoco.so.3.12.0
+# libmujoco.so.4.2.0 => /opt/ros/rolling/opt/mujoco_vendor/lib/libmujoco.so.4.2.0
 ```
 
 ## Paso 5 – mujoco_ros2_control desde fuente (ejemplo 0.5)
@@ -105,9 +105,9 @@ ros2 pkg prefix mujoco_ros2_control                          # -> ~/mujoco_tutor
 ```
 Clona el tag de `versions.yaml` en `src/Thirdparty/` (fuera del repositorio del tutorial) y lo compila en Release. Desde ese momento, **este overlay sustituye al paquete apt** en el workspace.
 
-Para ejecutar y resumir sus tests (unos 2–3 min, 370 tests):
+Para ejecutar y resumir sus tests (unos 2–3 min, 390 tests):
 ```bash
-ros2 run ex_0_5_ros2_control_fuente tests_fuente        # OK tests=370 fallos=0
+ros2 run ex_0_5_ros2_control_fuente tests_fuente        # OK tests=390 fallos=0
 ```
 
 ## Paso 6 – Diagnóstico (ejemplo 0.6)
@@ -117,6 +117,20 @@ colcon test --base-paths src/mujoco_tutorial   # tests de los paquetes colcon
 ros2 run tutorial_diag check                              # ≈ 1 min; ejecuta también los pytest de 0.1 y 0.3 sin ROS
 ```
 Genera `informe_diag_<equipo>_<fecha>.md` con el veredicto **LISTO** si no hay fallos. Si necesitas ayuda, adjunta ese informe.
+
+## Actualizar una instalación existente
+
+En Rolling, `apt upgrade` puede traer otra versión de MuJoCo (p. ej. `mujoco_vendor` 0.1.3 pasó de MuJoCo 3.12.0 a 4.2.0). Tras actualizar el repositorio del tutorial (`git pull`, que trae el `versions.yaml` nuevo):
+```bash
+cd ~/mujoco_tutorial
+sudo apt update && sudo apt upgrade                     # paquetes ROS al día
+bash src/mujoco_tutorial/seccion_0_instalacion/ex_0_3_entorno_python/tools/crear_venv.sh
+python3 src/mujoco_tutorial/tools/clonar_terceros.py    # terceros en los commits nuevos
+source /opt/ros/rolling/setup.bash && source .venv/bin/activate
+rosdep install --from-paths src --ignore-src -r -y --rosdistro rolling
+rm -rf build install log                                # lo compilado enlaza con la libmujoco vieja
+```
+y repetir los pasos 4 a 6. `crear_venv.sh` desinstala antes el MuJoCo de pip anterior si la versión cambia (FAQ #44). Si `ldd` de un ejecutable del workspace dice `libmujoco.so.<versión vieja> => not found`, falta el `rm -rf build install log` y recompilar.
 
 ---
 

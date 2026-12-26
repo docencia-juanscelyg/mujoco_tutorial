@@ -38,6 +38,19 @@ if [[ ! -d "$VENV" ]]; then
 fi
 touch "$VENV/COLCON_IGNORE"
 "$VENV/bin/python" -m pip install --upgrade pip
+
+# Cambio de versión de MuJoCo en un venv que ya existe: desde 4.0, el paquete
+# "mujoco" se reparte en mujoco-core + mujoco-studio, que escriben en la misma
+# carpeta site-packages/mujoco/. Si pip actualizase encima del mujoco anterior,
+# al desinstalar el viejo borraría ficheros del nuevo (ImportError de
+# mujoco._specs, FAQ #44). Por eso se desinstala antes si la versión no coincide.
+MUJOCO_PEDIDO=$(printf '%s\n' "${PAQUETES[@]}" | sed -n 's/^mujoco==//p')
+MUJOCO_ACTUAL=$("$VENV/bin/python" -m pip show mujoco 2>/dev/null | sed -n 's/^Version: //p' || true)
+if [[ -n "$MUJOCO_ACTUAL" && "$MUJOCO_ACTUAL" != "$MUJOCO_PEDIDO" ]]; then
+  echo "mujoco $MUJOCO_ACTUAL en el venv: se desinstala antes de instalar $MUJOCO_PEDIDO"
+  "$VENV/bin/python" -m pip uninstall -y mujoco mujoco-core mujoco-studio mujoco-studio-wasm
+fi
+
 "$VENV/bin/python" -m pip install "${PAQUETES[@]}"
 
 # Lanzador de colcon con el Python del venv. colcon (apt) está en las

@@ -41,13 +41,13 @@ Las órdenes que ejecutaría `compilar_fuente` y el resumen de los tests ya ejec
 ```
 $ ros2 run ex_0_5_ros2_control_fuente compilar_fuente --mostrar
 workspace : /home/<usuario>/mujoco_tutorial
-repo      : https://github.com/ros-controls/mujoco_ros2_control.git @ 0.1.4
+repo      : https://github.com/ros-controls/mujoco_ros2_control.git @ 0.1.5
 destino   : /home/<usuario>/mujoco_tutorial/src/Thirdparty/mujoco_ros2_control
-$ (cd … && git clone --depth 1 --branch 0.1.4 https://github.com/… …/src/Thirdparty/mujoco_ros2_control)
+$ (cd … && git clone --depth 1 --branch 0.1.5 https://github.com/… …/src/Thirdparty/mujoco_ros2_control)
 $ (cd … && …/python -m colcon build --base-paths …/src/Thirdparty --packages-up-to mujoco_ros2_control_tests --cmake-args -DCMAKE_BUILD_TYPE=Release)
 
 $ ros2 run ex_0_5_ros2_control_fuente tests_fuente
-OK tests=370 fallos=0
+OK tests=390 fallos=0
 ```
 Unos 13 tests salen como *skipped*. Es normal (ver [FAQ](../../docs/FAQ.md)).
 
@@ -135,9 +135,9 @@ colcon test-result --test-result-base build/ex_0_5_ros2_control_fuente --verbose
 ## Problemas frecuentes
 | Síntoma | Causa y solución |
 |---|---|
-| `ERROR: … está en 'None', se esperaba '0.1.4'` | El clon no está en el tag: `git -C src/Thirdparty/mujoco_ros2_control fetch --tags && git … checkout 0.1.4` |
+| `ERROR: … está en 'None', se esperaba '0.1.5'` | El clon no está en el tag: `git -C src/Thirdparty/mujoco_ros2_control fetch --tags && git … checkout 0.1.5` |
 | `ros2 pkg prefix` sigue dando `/opt/ros/rolling` | Falta `source install/setup.bash` después de compilar |
-| Los tests tardan mucho | Es normal: 2-3 min y unos 370 tests. Ver [FAQ](../../docs/FAQ.md) |
+| Los tests tardan mucho | Es normal: 2-3 min y unos 390 tests. Ver [FAQ](../../docs/FAQ.md) |
 
 ## Para saber más
 - [ros-controls/mujoco_ros2_control](https://github.com/ros-controls/mujoco_ros2_control).

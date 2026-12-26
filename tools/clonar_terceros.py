@@ -8,11 +8,14 @@ que todos (alumnos y CI) compilan exactamente lo mismo:
     python3 tools/clonar_terceros.py --ws ~/mujoco_tutorial
     python3 tools/clonar_terceros.py easynav yaets      # solo algunas
 
+Solo se clona lo que no hay por apt en Rolling o no es compatible (EasyNav y yaets
+solo tienen apt para Lyrical; los modelos de ROBOTIS no son un paquete ROS). MoveIt
+Servo y los recursos del Panda se clonaban hasta que llegaron a apt (2026-12-26).
+
 Qué hace con cada entrada:
   - Clona solo el commit fijado (``git fetch --depth 1 <commit>``), sin historia.
-  - Si la entrada tiene ``ruta`` (moveit2), hace un checkout disperso de esa carpeta.
-  - Deja ``COLCON_IGNORE`` donde colcon no debe entrar: los modelos de ROBOTIS (no son
-    un paquete ROS) y los paquetes de moveit_resources que el tutorial no usa.
+  - Deja ``COLCON_IGNORE`` en los repositorios que no son paquetes ROS (los modelos
+    de ROBOTIS), para que colcon no entre.
   - Si la carpeta ya existe en el commit correcto, no toca nada. Si está en otro
     commit, la mueve al fijado.
 
@@ -31,8 +34,6 @@ OMITIR = {
     "mujoco_ros2_control": "lo clona y compila compilar_fuente (ejemplo 0.5)",
     "gaitos": "solo es referencia del ejemplo 6.1, no se compila",
 }
-# Paquetes que se compilan dentro de cada repositorio; el resto lleva COLCON_IGNORE.
-SOLO_PAQUETES = {"moveit_resources": {"panda_description", "panda_moveit_config"}}
 # Repositorios que no son paquetes ROS: COLCON_IGNORE en la raíz.
 SIN_COLCON = {"robotis_mujoco_menagerie"}
 
@@ -46,7 +47,7 @@ def git(*args: str, cwd: Path) -> str:
 
 
 def carpeta(entrada: dict) -> str:
-    """Nombre de la carpeta: el del repositorio sin ``.git`` (moveit_servo → moveit2)."""
+    """Nombre de la carpeta: el del repositorio sin ``.git`` (easynav → EasyNavigation)."""
     return entrada["repo"].rstrip("/").rsplit("/", 1)[-1].removesuffix(".git")
 
 
@@ -63,9 +64,6 @@ def clonar(nombre: str, entrada: dict, destino_base: Path) -> None:
         destino.mkdir(parents=True)
         git("init", "-q", cwd=destino)
         git("remote", "add", "origin", entrada["repo"], cwd=destino)
-        if entrada.get("ruta"):
-            # Checkout disperso: solo se descarga y se ve esa carpeta del repositorio.
-            git("sparse-checkout", "set", entrada["ruta"], cwd=destino)
     # GitHub permite pedir un commit concreto; --depth 1 evita bajar la historia.
     git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", ref, cwd=destino)
     git("checkout", "-q", "--detach", "FETCH_HEAD", cwd=destino)
@@ -75,10 +73,6 @@ def clonar(nombre: str, entrada: dict, destino_base: Path) -> None:
 def marcar_colcon_ignore(nombre: str, destino: Path) -> None:
     if nombre in SIN_COLCON:
         (destino / "COLCON_IGNORE").touch()
-    if nombre in SOLO_PAQUETES:
-        for paquete in destino.iterdir():
-            if (paquete / "package.xml").exists() and paquete.name not in SOLO_PAQUETES[nombre]:
-                (paquete / "COLCON_IGNORE").touch()
 
 
 def main(argv=None) -> int:

@@ -39,7 +39,7 @@ El brazo estira el codo de q3 = 1.2 a 0 rad. El elipsoide verde tiene como semie
 ```
 Brazo RRR: h=0.40 m  L2=0.40 m  L3=0.35 m
 1000 configuraciones aleatorias:
-  MuJoCo vs numérico   traslación=2.22e-10  rotación=3.76e-10
+  MuJoCo vs numérico   traslación=2.22e-10  rotación=3.49e-10
   MuJoCo vs analítico  traslación=4.44e-16  rotación=6.66e-16
 
 q = (0.5, -0.3, 0.8) rad

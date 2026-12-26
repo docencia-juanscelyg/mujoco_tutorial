@@ -41,7 +41,7 @@ ros2 topic echo /cubo/pose                 # verdad del simulador
 ```
 
 ## Salida esperada
-RViz: impactos del láser (amarillo), cubo estimado (esfera roja) y marcos TF (`camara_optica`, `lidar`, `imu`, que gira):
+Con `semilla:=3` (`ros2 launch ex_3_3_sensores_ros sensores.launch.py rviz:=true semilla:=3`). RViz: impactos del láser (amarillo), cubo estimado (esfera roja) y marcos TF (`camara_optica`, `lidar`, `imu`, que gira):
 
 ![rviz](img/rviz.gif)
 

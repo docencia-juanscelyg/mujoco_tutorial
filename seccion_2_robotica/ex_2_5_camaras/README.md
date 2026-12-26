@@ -39,9 +39,9 @@ Vista lateral de la escena y lo que ve la cámara cenital: RGB, profundidad (má
 ```
 Cámara cenital 640×480, fovy=50.0°
 semilla 0: real=[-0.184, -0.257, 0.775]  estimado=[-0.184, -0.257, 0.774]  error=0.5 mm  (513 píxeles rojos)
-semilla 1: real=[0.37, -0.2, 0.775]  estimado=[0.37, -0.2, 0.774]  error=0.7 mm  (514 píxeles rojos)
+semilla 1: real=[0.369, -0.2, 0.775]  estimado=[0.37, -0.2, 0.774]  error=1.1 mm  (515 píxeles rojos)
 semilla 2: real=[-0.161, 0.176, 0.775]  estimado=[-0.161, 0.176, 0.774]  error=0.8 mm  (517 píxeles rojos)
-10 posiciones: error medio=0.58 mm  máximo=1.32 mm
+10 posiciones: error medio=0.62 mm  máximo=1.32 mm
 ```
 
 ## Estructura del ejemplo

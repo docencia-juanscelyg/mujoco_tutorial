@@ -34,17 +34,14 @@ colcon test --base-paths src/mujoco_tutorial --packages-select \
     ex_5_1_moveit_pick_place ex_5_2_moveit_servo ex_5_3_turtlebot_easynav ex_5_4_rosbag_analisis
 ```
 
-Dependencias que no hay por apt en Rolling y se clonan en `src/Thirdparty`, con los commits de `versions.yaml`:
-- 5.1 y 5.2: `moveit_resources` (`panda_description`, `panda_moveit_config`);
-- 5.2: `moveit_servo`, checkout disperso de moveit2;
-- 5.3: EasyNav, `easynav_plugins`, `yaets` y `robotis_mujoco_menagerie`.
+Dependencias que no hay por apt en Rolling y se clonan en `src/Thirdparty`, con los commits de `versions.yaml`: solo las del 5.3, EasyNav, `easynav_plugins`, `yaets` (solo hay apt para Lyrical) y `robotis_mujoco_menagerie` (modelos, no es un paquete ROS).
 
 Las clona todas, en el commit fijado, [`tools/clonar_terceros.py`](../tools/clonar_terceros.py) (es lo mismo que hace el CI):
 ```bash
 python3 ~/mujoco_tutorial/src/mujoco_tutorial/tools/clonar_terceros.py
 ```
 
-MoveIt 2 sí está por apt. Los GIF los genera `tools/capturar_ros.py`:
+MoveIt 2, MoveIt Servo y los recursos del Panda (`moveit_resources_panda_*`) están por apt y los instala `rosdep install`. Los GIF los genera `tools/capturar_ros.py`:
 - 5.1 y 5.2: reproducción de `/joint_states` reales;
 - 5.3: captura de RViz.
 

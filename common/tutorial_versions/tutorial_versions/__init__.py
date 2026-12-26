@@ -6,7 +6,7 @@ Para paquetes colcon con ROS. Los ejemplos Python sin ROS usan su propio
 Uso:
     from tutorial_versions import cargar
     v = cargar()
-    v["pip"]["mujoco"]   # -> "3.12.0"
+    v["pip"]["mujoco"]   # -> "4.2.0"
 """
 from pathlib import Path
 

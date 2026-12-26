@@ -37,7 +37,9 @@ def leer_bag(ruta: str, topics=("/joint_states", "/comando")) -> dict:
     lector.set_filter(rosbag2_py.StorageFilter(topics=list(topics)))
     datos = {t: ([], []) for t in topics}
     while lector.has_next():
-        topic, crudo, _t_grabacion = lector.read_next()
+        # read_next_ext() → (topic, bytes CDR, sello de recepción, sello de envío).
+        # Sustituye a read_next(), eliminado en rosbag2 0.36 (Rolling, dic. 2026).
+        topic, crudo, _t_recepcion, _t_envio = lector.read_next_ext()
         msg = deserialize_message(crudo, get_message(tipos[topic]))
         # El sello de la cabecera es tiempo SIMULADO (desde 0); el de grabación,
         # tiempo de pared: para comparar dos ejecuciones se usa el primero.

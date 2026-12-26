@@ -135,7 +135,7 @@ ex_5_4_rosbag_analisis/
 | Abrir | `rosbag2_py.SequentialReader().open(StorageOptions(uri, storage_id=""), ConverterOptions("", ""))`. Con `storage_id` vacío detecta el formato |
 | Tipos | `get_all_topics_and_types()` → `rosidl_runtime_py.utilities.get_message(tipo)` |
 | Filtrar | `set_filter(StorageFilter(topics=[...]))` |
-| Leer | `read_next()` → (topic, bytes CDR, sello de grabación) y `deserialize_message(bytes, tipo)` |
+| Leer | `read_next_ext()` → (topic, bytes CDR, sello de recepción, sello de envío) y `deserialize_message(bytes, tipo)`. Desde rosbag2 0.36 ya no existe `read_next()` (FAQ #46) |
 | Tiempo | Sello de la **cabecera** (simulado). El de grabación es de pared y distinto en cada ejecución |
 | Comparar | Rejilla de 100 Hz desde 0.1 s. Por articulación: RMSE, retardo (máx. 0.2 s), RMSE compensado, ruido en [1, 2) s y seguimiento del comando |
 | Figura | matplotlib con backend `Agg`: señales arriba y error real − sim abajo |

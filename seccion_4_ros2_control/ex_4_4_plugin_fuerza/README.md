@@ -39,8 +39,8 @@ Tres posturas estáticas. La flecha morada es la fuerza medida en la muñeca, re
 
 ```
 $ ros2 run ex_4_4_plugin_fuerza verificar_fuerza.py
-q=(-0.00, -0.00)  F=(-0.000, +0.000, +4.904) N  τ=(+0.0000, -0.2452, +0.0000) N·m  τ esperado y=-0.2452  error=0.03 %
-q=(+0.50, -1.00)  F=(+0.000, +0.000, +4.905) N  τ=(+0.0000, -0.2153, +0.0000) N·m  τ esperado y=-0.2153  error=0.00 %
+q=(-0.00, -0.00)  F=(-0.000, +0.000, +4.905) N  τ=(+0.0000, -0.2452, +0.0000) N·m  τ esperado y=-0.2452  error=0.00 %
+q=(+0.50, -1.00)  F=(+0.000, +0.000, +4.905) N  τ=(+0.0000, -0.2154, +0.0000) N·m  τ esperado y=-0.2154  error=0.00 %
 q=(-0.40, +1.20)  F=(-0.000, +0.000, +4.905) N  τ=(+0.0000, -0.1705, +0.0000) N·m  τ esperado y=-0.1705  error=0.01 %
 ```
 - F = m·g = 0.5 × 9.81 = 4.905 N hacia arriba en cualquier postura.

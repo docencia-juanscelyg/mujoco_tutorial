@@ -2,7 +2,7 @@
 
 # Ejemplo 5.2 – MoveIt Servo: teleoperación sin colisionar
 
-> **Tipo de ejemplo:** paquete colcon `ament_python`. Reutiliza el robot, el MJCF y los controladores del [5.1](../ex_5_1_moveit_pick_place/). MoveIt Servo está compilado desde fuente en `src/Thirdparty`.
+> **Tipo de ejemplo:** paquete colcon `ament_python`. Reutiliza el robot, el MJCF y los controladores del [5.1](../ex_5_1_moveit_pick_place/). MoveIt Servo se instala por apt.
 
 **MoveIt Servo** convierte en tiempo real órdenes de velocidad del efector (un *twist*, como el de un joystick) en mandos articulares:
 - usa el jacobiano;
@@ -22,7 +22,7 @@ Aquí el Panda de MuJoCo se teleopera con un perfil de mandos:
 
 ## Requisitos previos
 - Ejemplo [5.1](../ex_5_1_moveit_pick_place/) compilado: aporta URDF, MJCF y `controladores.yaml`.
-- `moveit_servo` compilado desde `src/Thirdparty/moveit2` (checkout disperso, commit en [versions.yaml](../../versions.yaml), `fuentes.moveit_servo`). En Rolling no está por apt.
+- `moveit_servo` por apt (`ros-rolling-moveit-servo`, versión en [versions.yaml](../../versions.yaml), `ros_apt.moveit_servo`). Lo instala `rosdep install`.
 
 ## Compilarlo
 ```bash
@@ -169,7 +169,7 @@ colcon test-result --test-result-base build/ex_5_2_moveit_servo --verbose
 | Tras acercarse a un obstáculo, Servo no obedece en ninguna dirección | La escala de colisión no depende de la dirección (ver arriba). Salir con mando articular o desactivar temporalmente `check_collisions` |
 | `ros2 topic pub` publica pero el robot no se mueve | Mando sin sello (sello 0) o sellado con reloj de pared: Servo lo descarta por viejo. Usa `-s` y `stamp: now` ([FAQ #41](../../docs/FAQ.md)) |
 | La velocidad medida es menor que la pedida | Medir con tiempo simulado (sellos) y en régimen: el filtro de aceleración tarda en alcanzarla |
-| `Servo no acepta el modo TWIST` | `servo_node` aún no está listo: el nodo espera al servicio, pero comprueba que `moveit_servo` está compilado y en el entorno |
+| `Servo no acepta el modo TWIST` | `servo_node` aún no está listo: el nodo espera al servicio, pero comprueba que `moveit_servo` está instalado (`ros2 pkg prefix moveit_servo`) |
 
 ## Para saber más
 - [Tutorial de MoveIt Servo](https://moveit.picknik.ai/main/doc/examples/realtime_servo/realtime_servo_tutorial.html) y el `README.md`/`MIGRATION.md` de `moveit_servo`.

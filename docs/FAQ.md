@@ -15,7 +15,7 @@ Cada entrada: **síntoma → causa → solución**. Añadir una entrada por cada
 - **Solución**: comprobar que `/etc/apt/sources.list.d/ros2.sources` apunta a `http://packages.ros.org/ros2-testing/ubuntu`, y ejecutar `apt-cache policy ros-rolling-mujoco-vendor`.
 
 ### 3. Hay dos MuJoCo C en el sistema (`libmujoco-dev` de Ubuntu y `mujoco_vendor`)
-- **Síntoma**: Ubuntu 26.04 ofrece `libmujoco-dev` (3.5.0), que puede estar instalado, mientras que `mujoco_vendor` trae la 3.12.0. Puede aparecer un `find_package(mujoco)` que encuentra la versión equivocada, o el error `mjVERSION_HEADER != mj_version()` en tiempo de ejecución.
+- **Síntoma**: Ubuntu 26.04 ofrece `libmujoco-dev` (3.5.0), que puede estar instalado, mientras que `mujoco_vendor` trae la 4.2.0 (la versión de `versions.yaml`). Puede aparecer un `find_package(mujoco)` que encuentra la versión equivocada, o el error `mjVERSION_HEADER != mj_version()` en tiempo de ejecución.
 - **Causa**: dos instalaciones de la librería con versiones distintas.
 - **Solución**: en CMake usar siempre `find_package(mujoco_vendor REQUIRED)` y enlazar `mujoco::mujoco` (ver la plantilla del ejemplo 0.4). Para comprobar qué librería se carga: `ldd <ejecutable> | grep mujoco`. Debe aparecer `/opt/ros/rolling/opt/mujoco_vendor/lib`. Si da problemas, desinstalar `libmujoco-dev` (requiere sudo).
 
@@ -26,7 +26,7 @@ Cada entrada: **síntoma → causa → solución**. Añadir una entrada por cada
 ### 5. ¿Cómo sé qué versión de MuJoCo trae `mujoco_vendor`?
 ```bash
 grep mjVERSION_HEADER /opt/ros/rolling/opt/mujoco_vendor/include/mujoco/mujoco.h
-# 3012000 -> 3.12.0
+# 4002000 -> 4.2.0
 python -c "import mujoco; print(mujoco.__version__)"   # dentro del venv, debe dar lo mismo
 ```
 
@@ -40,7 +40,7 @@ python -c "import mujoco; print(mujoco.__version__)"   # dentro del venv, debe d
 - **Solución**: ver `ex_0_4_hola_mujoco/src/simulacion.cpp`.
 
 ### 8. Warning `format '%d' expects 'int' ... mjtSize` al imprimir `m->nq`
-- **Causa**: en MuJoCo 3.12 los tamaños del modelo (`nq`, `nv`, `nu`...) son `mjtSize` (entero de 64 bits).
+- **Causa**: desde MuJoCo 3.12 los tamaños del modelo (`nq`, `nv`, `nu`...) son `mjtSize` (entero de 64 bits).
 - **Solución**: `static_cast<long long>(m->nq)` con `%lld`, o usar `std::cout`.
 
 ### 9. Un `test_xxx.launch.py` de un paquete Python da `collection failure` / `No module named 'test_xxx'`
@@ -76,7 +76,7 @@ python -c "import mujoco; print(mujoco.__version__)"   # dentro del venv, debe d
 - Los tests marcados `@pytest.mark.solo_local` necesitan EGL. Para omitirlos: `TUTORIAL_SOLO_HEADLESS=1 colcon test ...`.
 
 ### 17. `colcon test` de mujoco_ros2_control desde fuente: ¿cuánto tarda y qué es normal?
-- Unos 2 min en un portátil reciente. Con 0.1.4 el resultado es `mujoco_ros2_control` 218 tests, `plugins` 51, `tests` 101 (13 omitidos por el propio proyecto) y 0 fallos.
+- Unos 2 min en un portátil reciente. Con 0.1.5 el resultado es `mujoco_ros2_control` 235 tests, `plugins` 54, `tests` 101 (13 omitidos por el propio proyecto) y 0 fallos.
 
 ### 18. ¿Un ejemplo Python necesita `source` de ROS o colcon?
 - **No, si no usa ROS.** Los ejemplos Python sin ROS (0.1, 0.3...) tienen `COLCON_IGNORE` y `pytest.ini`: se ejecutan con `python <script>.py` y se prueban con `python -m pytest` desde su carpeta, solo con el venv activado.
@@ -93,7 +93,7 @@ python -c "import mujoco; print(mujoco.__version__)"   # dentro del venv, debe d
 - **Solución**: para render sin ventana, usar la *platform device*, como hacen MuJoCo y `comprobar_egl()` del ejemplo 0.1. Si de verdad necesitas el servidor X, pasa también `XAUTHORITY` al entorno.
 
 ### 21. `AttributeError: 'MjData' object has no attribute 'qM'` (o `d->qM` no compila)
-- **Causa**: en MuJoCo 3.12 la matriz de masas dispersa de `mjData` se llama `M` (antes `qM`), y `mj_fullM` cambió de firma: ahora recibe `mjData`.
+- **Causa**: desde MuJoCo 3.12 la matriz de masas dispersa de `mjData` se llama `M` (antes `qM`), y `mj_fullM` cambió de firma: ahora recibe `mjData`.
 - **Solución**: para la matriz densa, `mj_fullM(m, d, dst)` en C (`dst` de nv×nv) o `mujoco.mj_fullM(m, d, M)` en Python, con `M = np.zeros((m.nv, m.nv))`. Ver el ejemplo 1.1.
 
 ### 22. Cambio `m.geom_pos` / `m.geom_quat` después de compilar y la geometría no se mueve
@@ -182,4 +182,18 @@ python -c "import mujoco; print(mujoco.__version__)"   # dentro del venv, debe d
 - **Síntoma**: el proceso muere con código −6 nada más cargar el modelo. La traza pasa por `CollisionEnvFCL::CollisionEnvFCL` y termina en `libfcl.so.0.7.0` con la aserción de alineación de Eigen (`plain_array<double, 16, 0, 32>`).
 - **Causa**: un fallo de la `libfcl` de Ubuntu con MoveIt al crear el detector de colisiones FCL, antes de que intervenga el DDS. Aparece en los runners de GitHub Actions (Ubuntu 26.04, x86-64 de AWS) con las mismas versiones de libfcl (0.7.0-3ubuntu1), MoveIt (2.15.3) y Eigen (3.4.0) que el equipo del autor, donde no ocurre. No depende del entorno ni del RMW.
 - **Solución**: no la hay desde el tutorial; cambiar a Bullet no sirve porque `PlanningScene` crea antes el detector FCL. El CI compila 5.1 y 5.2 pero no ejecuta sus tests (`--packages-skip`); se validan en local. Si te pasa en tu equipo, avisa con la traza completa.
+
+### 44. `ImportError: ... core bindings ('mujoco-core') are missing` (o `No module named 'mujoco._specs'`) tras cambiar de versión de MuJoCo
+- **Síntoma**: tras `pip install mujoco==4.x` en un venv que tenía una 3.x, `import mujoco` falla con ese mensaje.
+- **Causa**: desde MuJoCo 4.0 el paquete `mujoco` de pip se reparte en `mujoco-core` y `mujoco-studio`, que escriben en la misma carpeta `site-packages/mujoco/` que el `mujoco` 3.x monolítico. Al actualizar, pip instala los nuevos y después desinstala el viejo, borrando ficheros que ya eran del nuevo.
+- **Solución**: volver a ejecutar `crear_venv.sh` (ejemplo 0.3), que desinstala antes el MuJoCo anterior si la versión no coincide. A mano: `pip install --force-reinstall --no-deps mujoco==<v> mujoco-core==<v> mujoco-studio==<v>`.
+
+### 45. Desde MuJoCo 4, un cuerpo que antes se movía libre queda frenado o atascado
+- **Síntoma**: el péndulo del ejemplo 1.1 se queda clavado cerca de 90° y su periodo ya no coincide con la teoría; `d.ncon` es mayor que cero desde el instante inicial.
+- **Causa**: una geom del cuerpo `world` (el soporte, decorativo) se solapa con la geom de un cuerpo hijo (la varilla nace en el origen). Con MuJoCo 3.12 ese par no generaba contacto; con 4.2.0 sí. El changelog no lo recoge expresamente; se comprobó contando contactos (`d.ncon`, `d.contact`).
+- **Solución**: las geoms decorativas llevan `contype="0" conaffinity="0"` (convención del tutorial). Para localizar el par: `mj_forward` y recorrer `d.contact[:d.ncon]` con `mj_id2name` para `geom1` y `geom2`.
+
+### 46. `AttributeError: 'SequentialReader' object has no attribute 'read_next'` (ejemplo 5.4)
+- **Causa**: rosbag2 0.36 (Rolling, diciembre de 2026) eliminó `Reader.read_next()`, que estaba obsoleto (ros2/rosbag2#2572).
+- **Solución**: `topic, datos, t_recepcion, t_envio = lector.read_next_ext()`. Los dos primeros campos son los de antes; el tercero es el sello de recepción (grabación) y el cuarto el de envío.
 

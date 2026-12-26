@@ -52,12 +52,12 @@ Las dos versiones imprimen la misma tabla:
 ```
 Modelo: I=1.0010 kg·m²  m=1.000 kg  d=1.000 m  g=9.81 m/s²  dt=0.001 s
  θ₀ (°)  medido (s)  exacto (s)  err. exacto   T₀ (s)   err. T₀
-    5.0     2.00803     2.00803     1.54e-11  2.00707     0.05%
-   30.0     2.04201     2.04201     7.15e-11  2.00707     1.74%
-   90.0     2.36903     2.36903     1.37e-10  2.00707    18.03%
-  150.0     3.53687     3.53687     1.45e-09  2.00707    76.22%
+    5.0     2.00803     2.00803     7.76e-12  2.00707     0.05%
+   30.0     2.04201     2.04201     3.09e-12  2.00707     1.74%
+   90.0     2.36903     2.36903     5.41e-12  2.00707    18.03%
+  150.0     3.53687     3.53687     1.69e-11  2.00707    76.22%
 ```
-- **err. exacto** ≈ 10⁻¹⁰: el integrador RK4 con `dt` = 1 ms reproduce la física casi sin error.
+- **err. exacto** ≈ 10⁻¹¹: el integrador RK4 con `dt` = 1 ms reproduce la física casi sin error.
 - **err. T₀** crece con la amplitud: la fórmula de ángulos pequeños da un periodo un 18 % corto a 90°.
 
 `python visor_pendulo.py --sin-visor --segundos 2` ejecuta el bucle de tiempo real sin ventana:

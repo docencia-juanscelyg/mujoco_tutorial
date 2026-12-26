@@ -40,12 +40,12 @@ Visor de `python abrir_menagerie.py`: el Panda en su pose `home`. En el visor la
 ```
 $ python abrir_menagerie.py --headless 1000
 python  : /home/<usuario>/mujoco_tutorial/.venv/bin/python  (venv)
-mujoco  : 3.12.0  (/home/<usuario>/mujoco_tutorial/.venv/lib/python3.14/site-packages/mujoco/__init__.py)
+mujoco  : 4.2.0  (/home/<usuario>/mujoco_tutorial/.venv/lib/python3.14/site-packages/mujoco/__init__.py)
 robot   : franka_emika_panda  nq=9 nu=8  (/home/<usuario>/.cache/mujoco_menagerie/models/franka_emika_panda-…/scene.xml)
 headless: 1000 pasos, t_final=2.000 s
 
 $ python comparar_versiones.py
-OK: MuJoCo 3.12.0 en Python, C (mujoco_vendor) y versions.yaml
+OK: MuJoCo 4.2.0 en Python, C (mujoco_vendor) y versions.yaml
 ```
 Si en la línea `python` pone `NO es un venv`, no has activado el entorno virtual.
 
@@ -103,12 +103,12 @@ Son los mismos que en el [ejemplo 0.1](../ex_0_1_requisitos/README.md#versionesp
 ## Cómo funciona por dentro: dos libmujoco
 ```mermaid
 flowchart TB
-    V["versions.yaml<br>versión congelada 3.12.0"]
+    V["versions.yaml<br>versión congelada 4.2.0"]
     subgraph PY["Python (venv)"]
-        I["import mujoco"] --> L1[".venv/.../mujoco/libmujoco.so.3.12.0"]
+        I["import mujoco"] --> L1[".venv/.../mujoco/libmujoco.so.4.2.0"]
     end
     subgraph CPP["C++ / ROS"]
-        F["find_package(mujoco_vendor)<br>→ mujoco::mujoco"] --> L2["/opt/ros/rolling/opt/mujoco_vendor/<br>lib/libmujoco.so.3.12.0"]
+        F["find_package(mujoco_vendor)<br>→ mujoco::mujoco"] --> L2["/opt/ros/rolling/opt/mujoco_vendor/<br>lib/libmujoco.so.4.2.0"]
     end
     V -.->|"comparar_versiones.py"| L1
     V -.->|"comparar_versiones.py"| L2

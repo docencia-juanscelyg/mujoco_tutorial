@@ -10,7 +10,7 @@ Deja la máquina lista y verificada. Sigue en paralelo la guía [docs/instalacio
 | 0.2 | [ex_0_2_paquetes_apt](ex_0_2_paquetes_apt/) | Py + ROS | Demos de `mujoco_ros2_control` con y sin ventana; mover el brazo y verificar `/joint_states` (50 Hz) |
 | 0.3 | [ex_0_3_entorno_python](ex_0_3_entorno_python/) | Py sin ROS | venv con versiones fijadas; robot de Menagerie; comparar MuJoCo Python vs C |
 | 0.4 | [ex_0_4_hola_mujoco](ex_0_4_hola_mujoco/) | C++ (colcon) | «Hola MuJoCo» con `mujoco::mujoco`; gtest de 1000 pasos |
-| 0.5 | [ex_0_5_ros2_control_fuente](ex_0_5_ros2_control_fuente/) | Py + ROS | `mujoco_ros2_control` desde fuente en Release, overlay y sus 370 tests |
+| 0.5 | [ex_0_5_ros2_control_fuente](ex_0_5_ros2_control_fuente/) | Py + ROS | `mujoco_ros2_control` desde fuente en Release, overlay y sus 390 tests |
 | 0.6 | [ex_0_6_tutorial_diag](ex_0_6_tutorial_diag/) (`tutorial_diag`) | Py + ROS | `ros2 run tutorial_diag check`: diagnóstico completo, RTF y FPS, informe Markdown |
 
 <table>

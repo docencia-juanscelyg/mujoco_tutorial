@@ -12,7 +12,7 @@
 ```python
 from tutorial_versions import cargar
 v = cargar()
-v["mujoco"]["c"]          # "3.12.0"
+v["mujoco"]["c"]          # "4.2.0"
 ```
 Declara `<exec_depend>tutorial_versions</exec_depend>` en el `package.xml`.
 

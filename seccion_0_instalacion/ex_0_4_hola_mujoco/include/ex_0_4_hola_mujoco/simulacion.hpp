@@ -29,13 +29,13 @@ std::string ruta_modelo(const std::string & nombre_fichero);
 // Carga un MJCF. Lanza std::runtime_error con el mensaje de MuJoCo si falla.
 ModelPtr cargar_modelo(const std::string & ruta_xml);
 
-// Versión de la librería ENLAZADA (en ejecución, mj_version()), p. ej. "3.12.0".
+// Versión de la librería ENLAZADA (en ejecución, mj_version()), p. ej. "4.2.0".
 std::string version_mujoco_runtime();
 
 // Versión de las cabeceras con las que se COMPILÓ (mjVERSION_HEADER).
 std::string version_mujoco_cabeceras();
 
-// Convierte el entero de MuJoCo (3012000) a texto ("3.12.0").
+// Convierte el entero de MuJoCo (4002000) a texto ("4.2.0").
 std::string formatear_version(int version_entera);
 
 }  // namespace hola_mujoco

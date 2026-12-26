@@ -46,12 +46,12 @@ Diagnóstico completo en un equipo preparado. El único `AVISO` es la segunda co
 …
 [OK   ] Sistema                          Ubuntu                       Ubuntu 26.04.1 LTS (esperado 26.04)
 [OK   ] Sistema                          RMW                          RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-[OK   ] MuJoCo                           Python == C                  Python 3.12.0 / C 3.12.0
+[OK   ] MuJoCo                           Python == C                  Python 4.2.0 / C 4.2.0
 [OK   ] ROS + MuJoCo                     demo PID headless            /joint_states recibido en 1.2 s
-[OK   ] Rendimiento                      tiempo real                  RTF=336.9 (mínimo 10.0)
-[OK   ] Rendimiento                      render EGL                   FPS=1099.9 (mínimo 60.0)
+[OK   ] Rendimiento                      tiempo real                  RTF=486.7 (mínimo 10.0)
+[OK   ] Rendimiento                      render EGL                   FPS=995.2 (mínimo 60.0)
 
-Informe: /home/<usuario>/mujoco_tutorial/informe_diag_<equipo>_<fecha>.md  ({'OK': 29, 'AVISO': 1, 'FALLO': 0})
+Informe: /home/<usuario>/mujoco_tutorial/informe_diag_<equipo>_<fecha>.md  ({'OK': 32, 'AVISO': 1, 'FALLO': 0})
 ```
 El informe empieza con `**Veredicto**: **LISTO**` si no hay fallos y tiene una tabla por sección.
 

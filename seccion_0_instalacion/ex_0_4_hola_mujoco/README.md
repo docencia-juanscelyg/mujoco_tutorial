@@ -38,19 +38,19 @@ El péndulo de `models/pendulo.xml` soltado desde qpos = π/2, como en `hola_muj
 ![hola_mujoco](img/hola_mujoco.gif)
 
 ```
-MuJoCo cabeceras : 3.12.0
-MuJoCo librería  : 3.12.0
-versions.yaml    : 3.12.0
+MuJoCo cabeceras : 4.2.0
+MuJoCo librería  : 4.2.0
+versions.yaml    : 4.2.0
 Modelo '…/share/ex_0_4_hola_mujoco/models/pendulo.xml': nq=1 nv=1 nu=0, timestep=0.0010 s
   t=0.001 s  qpos[0]=+1.5708 rad
-  t=0.201 s  qpos[0]=+1.3746 rad
+  t=0.201 s  qpos[0]=+1.3731 rad
   …
 Hola MuJoCo: 1000 pasos, t_final=1.000 s
 ```
 Comprueba que el binario usa la librería del vendor:
 ```bash
 ldd install/ex_0_4_hola_mujoco/lib/ex_0_4_hola_mujoco/hola_mujoco | grep mujoco
-# libmujoco.so.3.12.0 => /opt/ros/rolling/opt/mujoco_vendor/lib/libmujoco.so.3.12.0
+# libmujoco.so.4.2.0 => /opt/ros/rolling/opt/mujoco_vendor/lib/libmujoco.so.4.2.0
 ```
 
 ## Estructura del ejemplo
@@ -114,7 +114,7 @@ ex_0_4_hola_mujoco/
 | Paso | Código | Explicación |
 |---|---|---|
 | 0 | `mjVERSION_HEADER != mj_version()` | Si difieren, el binario se compiló contra un MuJoCo y se ejecuta con otro: sale con error |
-| 1 | `cargar_modelo(ruta)` | Usa el argumento de la línea de órdenes o el `pendulo.xml` instalado. Imprime `nq`, `nv`, `nu`; en MuJoCo 3.12 son `mjtSize` (int64), por eso el `%lld` |
+| 1 | `cargar_modelo(ruta)` | Usa el argumento de la línea de órdenes o el `pendulo.xml` instalado. Imprime `nq`, `nv`, `nu`; desde MuJoCo 3.12 son `mjtSize` (int64), por eso el `%lld` |
 | 2 | `DataPtr d(mj_makeData(m.get()))` | Crea el estado. Condición inicial: `qpos[0] = π/2` |
 | 3 | `mj_step(m.get(), d.get())` ×1000 | Cada paso avanza `m->opt.timestep` (0.001 s). Imprime `qpos[0]` cada 200 pasos |
 

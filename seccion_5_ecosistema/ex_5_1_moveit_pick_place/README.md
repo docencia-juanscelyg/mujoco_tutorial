@@ -28,7 +28,7 @@ La configuración de MoveIt es la estándar del Panda (`moveit_resources_panda_m
 ## Requisitos previos
 - Ejemplos [4.1](../../seccion_4_ros2_control/ex_4_1_urdf_a_mjcf/) (`mujoco_ros2_control` y JTC) y [4.4](../../seccion_4_ros2_control/ex_4_4_plugin_fuerza/) (plugins de `mujoco_ros2_control`). Para `MjSpec`, el [1.5](../../seccion_1_fundamentos/ex_1_5_mjspec/).
 - MoveIt 2 por apt (`ros-rolling-moveit`).
-- `moveit_resources` clonado en `src/Thirdparty`, con el commit de [versions.yaml](../../versions.yaml) (`fuentes.moveit_resources`), y compilados `moveit_resources_panda_description` y `moveit_resources_panda_moveit_config`. En Rolling no están por apt.
+- `moveit_resources_panda_description` y `moveit_resources_panda_moveit_config` por apt (`ros-rolling-moveit-resources-panda-description` y `ros-rolling-moveit-resources-panda-moveit-config`, versión en [versions.yaml](../../versions.yaml), `ros_apt.moveit_resources_panda`). Los instala `rosdep install`.
 - `mujoco_ros2_control` desde fuente ([0.5](../../seccion_0_instalacion/ex_0_5_ros2_control_fuente/)).
 - El Panda de `mujoco-menagerie` en caché del venv (se descarga la primera vez, como en el [2.2](../../seccion_2_robotica/ex_2_2_cinematica_inversa/)).
 

@@ -42,7 +42,7 @@ int main(int argc, char ** argv)
     const std::string ruta = argc > 1 ? argv[1] : ruta_modelo("pendulo.xml");
     ModelPtr m = cargar_modelo(ruta);
     // nq = nº de coordenadas de posición, nv = nº de velocidades (grados de
-    // libertad), nu = nº de actuadores. En MuJoCo 3.12 son mjtSize (int64):
+    // libertad), nu = nº de actuadores. Desde MuJoCo 3.12 son mjtSize (int64):
     // se imprimen con %lld tras convertirlos a long long.
     std::printf("Modelo '%s': nq=%lld nv=%lld nu=%lld, timestep=%.4f s\n",
       ruta.c_str(), static_cast<long long>(m->nq), static_cast<long long>(m->nv),
