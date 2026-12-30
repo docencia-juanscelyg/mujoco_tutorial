@@ -1,0 +1,90 @@
+# Página web del tutorial (Material for MkDocs).
+#
+#   python3 tools/construir_web.py            # la construye en build/web
+#   python3 tools/construir_web.py --servir   # la sirve en http://127.0.0.1:8000/mujoco_tutorial/
+#
+# Las páginas y el menú no están aquí: los crea ganchos.py a partir de los README.
+site_name: Tutorial de MuJoCo + ROS 2
+site_description: Ejemplos completos de MuJoCo y su integración con ROS 2, ros2_control, MoveIt 2 y EasyNav.
+site_url: https://docencia-juanscelyg.github.io/mujoco_tutorial/
+repo_url: https://github.com/docencia-juanscelyg/mujoco_tutorial
+repo_name: mujoco_tutorial
+edit_uri: edit/main/
+
+docs_dir: recursos          # solo CSS y JavaScript
+site_dir: ../build/web
+hooks: [ganchos.py]
+
+theme:
+  name: material
+  language: es
+  # Tipografía digital de la URJC (Manual de identidad visual, «Tipografía»).
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    logo: material/robot-industrial
+    repo: fontawesome/brands/github
+  favicon: css/favicon.svg
+  # Los colores están en recursos/css/urjc.css.
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-night, name: Cambiar a modo oscuro}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-sunny, name: Cambiar a modo claro}
+  features:
+    - navigation.tabs         # Inicio, Galería, Instalación, Ejemplos, FAQ arriba
+    - navigation.tabs.sticky
+    - navigation.indexes      # el README de la sección es la portada de su menú
+    - navigation.path
+    - navigation.footer       # anterior / siguiente
+    - navigation.top
+    - navigation.instant
+    - toc.follow
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.action.edit
+
+extra_css: [css/urjc.css]
+extra_javascript: [js/animaciones.js, js/galeria.js]
+
+plugins:
+  - search: {lang: es}
+  - glightbox: {touchNavigation: false, loop: false}
+  # Copia en la web las fuentes de Google y Mermaid: el navegador de quien la visita
+  # no los pide a terceros (sí consulta a GitHub las estrellas del repositorio).
+  - privacy: {cache_dir: ../build/cache_web}
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - sane_lists
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+      # Las mismas anclas que GitHub: los enlaces a la FAQ valen en los dos sitios.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
+  - pymdownx.blocks.details:
+      types: [codigo]
+  - pymdownx.highlight: {linenums_style: pymdownx-inline, line_spans: __span}
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+validation:                   # con --strict, cualquiera de estos avisos es un error
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn

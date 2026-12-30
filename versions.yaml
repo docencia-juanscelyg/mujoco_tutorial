@@ -40,6 +40,14 @@ pip:
   trimesh: "4.11.4"               # conversor URDF→MJCF de mujoco_ros2_control (ejemplo 4.1)
   obj2mjcf: "0.0.25"              # ídem (lo llama el conversor aunque no haya mallas)
 
+web:
+  # Página web del tutorial (web/, tools/construir_web.py). Paquetes de PyPI, en un
+  # venv aparte (build/venv_web): no los necesita ningún ejemplo.
+  mkdocs-material: "9.8.3"
+  mkdocs: "1.6.1"                 # Material 9 exige mkdocs < 2
+  mkdocs-glightbox: "0.5.3"       # ampliar las imágenes con un clic
+  pymdown-extensions: "14.1"
+
 fuentes:
   # Usado en el ejemplo 0.5 (compilación desde fuente)
   mujoco_ros2_control:

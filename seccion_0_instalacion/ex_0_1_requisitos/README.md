@@ -67,11 +67,7 @@ El fichero está dividido en cinco secciones, una por comprobación, más el pro
 | `comprobar_gpu()` | Detecta una GPU con driver | NVIDIA: `nvidia-smi --query-gpu=name,driver_version --format=csv,noheader`. Intel/AMD: existencia de `/dev/dri/renderD*` |
 | `cumple_version_egl(version, minima)` | Compara versiones `(mayor, menor)` | Comparación de tuplas de Python: `(1, 5) >= (1, 4)` |
 | `_extension(egl, nombre, restype, *argtypes)` | Obtiene una función de **extensión** EGL | `eglGetProcAddress(nombre)` devuelve su dirección y `ctypes.CFUNCTYPE` le da tipo para poder llamarla |
-| `comprobar_egl()` | Inicializa EGL sobre la GPU, sin ventana, y lee su versión | Igual que MuJoCo con `MUJOCO_GL=egl`:
-1. `eglQueryDevicesEXT` lista las GPU;
-2. `eglGetPlatformDisplayEXT(EGL_PLATFORM_DEVICE_EXT, gpu)` abre un *display* sobre una;
-3. `eglInitialize` da la versión;
-4. `eglQueryString(EGL_VENDOR)` da el fabricante. |
+| `comprobar_egl()` | Inicializa EGL sobre la GPU, sin ventana, y lee su versión | Igual que MuJoCo con `MUJOCO_GL=egl`: (1) `eglQueryDevicesEXT` lista las GPU; (2) `eglGetPlatformDisplayEXT(EGL_PLATFORM_DEVICE_EXT, gpu)` abre un *display* sobre una; (3) `eglInitialize` da la versión; (4) `eglQueryString(EGL_VENDOR)` da el fabricante. |
 | `todas_las_comprobaciones(plataforma)` | Ejecuta las cinco en orden | |
 | `main(argv)` | Punto de entrada | Carga `versions.yaml`, imprime la tabla y devuelve el código de salida |
 

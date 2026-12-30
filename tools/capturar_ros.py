@@ -49,6 +49,15 @@ def ventana(titulo: str, espera: float = 30.0) -> str:
     raise RuntimeError(f"no aparece la ventana '{titulo}'")
 
 
+def tapar_titulo(img: Image.Image) -> Image.Image:
+    """Tapa el texto de la barra de título de RViz, que lleva la ruta local del .rviz.
+
+    Coordenadas de una captura de la ventana completa a 560 píxeles de ancho.
+    """
+    img.paste(img.getpixel((40, 20)), (60, 15, 490, 30))       # color de la propia barra
+    return img
+
+
 def capturar(id_ventana: str, n: int, intervalo: float, ancho: int = 560,
              recorte=None) -> list[Image.Image]:
     """n capturas de la ventana, reescaladas a `ancho` píxeles.
@@ -65,7 +74,8 @@ def capturar(id_ventana: str, n: int, intervalo: float, ancho: int = 560,
             img = Image.open(ruta).convert("RGB")
             if recorte:
                 img = img.crop(recorte)
-            fotogramas.append(img.resize((ancho, int(img.height * ancho / img.width))))
+            img = img.resize((ancho, int(img.height * ancho / img.width)))
+            fotogramas.append(img if recorte else tapar_titulo(img))
             time.sleep(intervalo)
     return fotogramas
 

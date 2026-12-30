@@ -1,0 +1,53 @@
+# Página web del tutorial: https://docencia-juanscelyg.github.io/mujoco_tutorial/
+#
+# En cada pull request solo la construye (un enlace roto hace fallar el trabajo). En
+# main, además, la publica en GitHub Pages. Requisito, una sola vez, en el repositorio:
+# Settings > Pages > Build and deployment > Source: «GitHub Actions».
+name: Web
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  construir:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Python con venv y PyYAML
+        run: sudo apt-get update -q && sudo apt-get install -yq python3-venv python3-yaml
+
+      - name: Construir la web (tools/construir_web.py)
+        run: python3 tools/construir_web.py
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: build/web
+
+  publicar:
+    needs: construir
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    # Nunca se interrumpe una publicación a medias.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - id: publicar
+        uses: actions/deploy-pages@v5

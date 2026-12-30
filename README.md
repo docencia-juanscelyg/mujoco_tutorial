@@ -1,6 +1,6 @@
 # Tutorial práctico de MuJoCo + ROS 2
 
-[![CI](https://github.com/docencia-juanscelyg/mujoco_tutorial/actions/workflows/ci.yml/badge.svg)](https://github.com/docencia-juanscelyg/mujoco_tutorial/actions/workflows/ci.yml)
+[![CI](https://github.com/docencia-juanscelyg/mujoco_tutorial/actions/workflows/ci.yml/badge.svg)](https://github.com/docencia-juanscelyg/mujoco_tutorial/actions/workflows/ci.yml) **[Ver el tutorial como página web](https://docencia-juanscelyg.github.io/mujoco_tutorial/)**
 
 Tutorial para quien desarrolla software de robótica y ya maneja ROS 2 a nivel intermedio: nodos, topics, launch y ros2_control. El objetivo es dominar el simulador **MuJoCo** y su integración con el stack ROS 2: ros2_control, MoveIt 2 y EasyNav.
 
